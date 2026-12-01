@@ -1,627 +1,553 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Para você</title>
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary-gradient: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
-            --accent-color: #ff4d6d;
-            --text-main: #4a1525;
-            --text-muted: #8c5260;
-            --bg-glass: rgba(255, 255, 255, 0.88);
-            --border-color: rgba(255, 117, 140, 0.3);
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Para Zaya 💍</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Fira+Code:wght@400;500&family=Montserrat:wght@300;400;600&display=swap');
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        body {
-            background: linear-gradient(135deg, #1a050a 0%, #4a1525 50%, #2d0b14 100%);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            overflow-x: hidden;
-        }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #030305;
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+    }
 
-        .hearts-bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 1;
-            overflow: hidden;
-        }
+    canvas {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
 
-        .heart {
-            position: absolute;
-            font-size: 1.5rem;
-            opacity: 0.15;
-            animation: float 8s infinite linear;
-        }
+    /* Telemetria discreta estilo terminal no topo/rodapé */
+    .hud {
+      position: fixed;
+      z-index: 2;
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+      letter-spacing: 0.5px;
+    }
 
-        @keyframes float {
-            0% {
-                transform: translateY(105vh) rotate(0deg) scale(0.8);
-            }
-            50% {
-                opacity: 0.3;
-                transform: translateY(50vh) rotate(180deg) scale(1.2);
-            }
-            100% {
-                transform: translateY(-10vh) rotate(360deg) scale(0.8);
-                opacity: 0;
-            }
-        }
+    .hud-top-right {
+      top: 16px;
+      right: 18px;
+      color: rgba(255, 190, 150, 0.55);
+    }
 
-        .container {
-            position: relative;
-            z-index: 10;
-            max-width: 680px;
-            width: 100%;
-        }
+    .hud-bottom-left {
+      bottom: 16px;
+      left: 18px;
+      line-height: 1.5;
+    }
 
-        /* Tela de entrada */
-        .welcome-screen {
-            background: var(--bg-glass);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            border-radius: 28px;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
-            padding: 45px 35px;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            gap: 25px;
-            animation: fadeIn 0.8s ease-out;
-        }
+    /* Bloco do pedido que surge após a aliança se formar */
+    .proposal-container {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 9%;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 20px;
+      opacity: 0;
+      transform: translateY(22px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 1.3s ease, transform 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-        .welcome-screen.hidden {
-            display: none;
-        }
+    .proposal-container.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
 
-        .welcome-header h1 {
-            font-family: 'Dancing Script', cursive;
-            font-size: 3rem;
-            color: var(--accent-color);
-            margin-bottom: 10px;
-            text-shadow: 0 2px 10px rgba(255, 77, 109, 0.2);
-        }
+    .girl-name {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2.1rem, 7vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow:
+        0 0 12px rgba(255, 255, 255, 0.85),
+        0 0 28px rgba(210, 230, 255, 0.55),
+        0 0 45px rgba(180, 210, 255, 0.35);
+      margin-bottom: 6px;
+      animation: pulseGlow 3s infinite ease-in-out;
+    }
 
-        .welcome-text {
-            font-size: 1.05rem;
-            color: var(--text-muted);
-            line-height: 1.6;
-        }
+    .question {
+      font-family: 'Montserrat', sans-serif;
+      font-size: clamp(1.15rem, 4vw, 1.55rem);
+      font-weight: 300;
+      letter-spacing: 3px;
+      color: rgba(240, 244, 255, 0.92);
+      text-shadow: 0 0 14px rgba(255, 255, 255, 0.4);
+      margin-bottom: 22px;
+    }
 
-        .name-input {
-            width: 100%;
-            padding: 16px 20px;
-            border: 2px solid var(--border-color);
-            border-radius: 16px;
-            font-size: 1.05rem;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            text-align: center;
-            background: rgba(255, 255, 255, 0.9);
-            color: var(--text-main);
-            transition: all 0.3s ease;
-        }
+    .buttons {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+    }
 
-        .name-input:focus {
-            outline: none;
-            border-color: var(--accent-color);
-            box-shadow: 0 0 0 4px rgba(255, 77, 109, 0.15);
-            background: #fff;
-        }
+    .btn {
+      padding: 12px 30px;
+      border-radius: 999px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
 
-        .btn {
-            padding: 16px 30px;
-            border: none;
-            border-radius: 16px;
-            font-size: 1.05rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
+    .btn-yes {
+      background: linear-gradient(135deg, #ffffff 0%, #dce7ff 100%);
+      color: #05070d;
+      border: none;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.45);
+    }
 
-        .btn-primary {
-            background: var(--primary-gradient);
-            color: white;
-            width: 100%;
-            box-shadow: 0 10px 20px rgba(255, 77, 109, 0.3);
-        }
+    .btn-yes:hover, .btn-yes:active {
+      transform: scale(1.07);
+      box-shadow: 0 0 30px rgba(255, 255, 255, 0.85);
+    }
 
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 25px rgba(255, 77, 109, 0.4);
-        }
+    .btn-no {
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(4px);
+    }
 
-        /* Tela da cartinha */
-        .letter-screen {
-            background: var(--bg-glass);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            border-radius: 28px;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
-            overflow: hidden;
-            display: none;
-            animation: fadeIn 0.8s ease-out;
-        }
+    .accepted-message {
+      display: none;
+      margin-top: 8px;
+      font-size: 1.05rem;
+      color: #ffe8b3;
+      text-shadow: 0 0 16px rgba(255, 220, 140, 0.7);
+      letter-spacing: 1.5px;
+      animation: fadeIn 1s ease forwards;
+    }
 
-        .letter-screen.active {
-            display: block;
-        }
+    @keyframes pulseGlow {
+      0%, 100% {
+        text-shadow: 0 0 12px rgba(255, 255, 255, 0.85), 0 0 28px rgba(210, 230, 255, 0.55);
+      }
+      50% {
+        text-shadow: 0 0 18px rgba(255, 255, 255, 1), 0 0 40px rgba(220, 238, 255, 0.85);
+      }
+    }
 
-        .letter-header {
-            background: var(--primary-gradient);
-            padding: 35px 30px;
-            text-align: center;
-        }
-
-        .letter-header h1 {
-            font-family: 'Dancing Script', cursive;
-            font-size: 2.4rem;
-            color: white;
-            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-            line-height: 1.3;
-        }
-
-        .letter-content {
-            padding: 35px 30px;
-            max-height: 70vh;
-            overflow-y: auto;
-        }
-
-        .letter-text {
-            font-size: 1.05rem;
-            line-height: 1.8;
-            color: var(--text-muted);
-            margin-bottom: 18px;
-            text-align: justify;
-            font-weight: 500;
-        }
-
-        .questions-section {
-            margin-top: 35px;
-            padding-top: 30px;
-            border-top: 2px dashed var(--border-color);
-        }
-
-        .questions-title {
-            text-align: center;
-            font-size: 1.35rem;
-            font-weight: 700;
-            color: var(--accent-color);
-            margin-bottom: 25px;
-        }
-
-        .question-group {
-            margin-bottom: 22px;
-        }
-
-        .question-label {
-            display: block;
-            font-weight: 600;
-            color: var(--text-main);
-            margin-bottom: 8px;
-            font-size: 0.95rem;
-        }
-
-        .question-select, .question-textarea {
-            width: 100%;
-            padding: 14px;
-            border: 1.5px solid var(--border-color);
-            border-radius: 14px;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
-            background: rgba(255, 255, 255, 0.9);
-            color: var(--text-main);
-        }
-
-        .question-select:focus, .question-textarea:focus {
-            outline: none;
-            border-color: var(--accent-color);
-            box-shadow: 0 0 0 4px rgba(255, 77, 109, 0.1);
-            background: #fff;
-        }
-
-        .question-textarea {
-            resize: vertical;
-            min-height: 80px;
-        }
-
-        .btn-send {
-            width: 100%;
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: white;
-            padding: 16px;
-            border: none;
-            border-radius: 14px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            cursor: pointer;
-            margin-top: 30px;
-            transition: all 0.3s ease;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
-        }
-
-        .btn-send:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 25px rgba(16, 185, 129, 0.4);
-        }
-
-        .signature {
-            text-align: right;
-            margin-top: 35px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border-color);
-        }
-
-        .signature-name {
-            font-family: 'Dancing Script', cursive;
-            font-size: 2rem;
-            color: var(--accent-color);
-        }
-
-        .signature-from {
-            font-size: 0.95rem;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(15px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @media (max-width: 600px) {
-            .welcome-screen, .letter-content {
-                padding: 25px 20px;
-            }
-            .welcome-header h1 {
-                font-size: 2.5rem;
-            }
-            .letter-header h1 {
-                font-size: 1.8rem;
-            }
-        }
-
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(0,0,0,0.05);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: var(--accent-color);
-            border-radius: 3px;
-        }
-    </style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
 </head>
 <body>
-    <div class="hearts-bg" id="heartsContainer"></div>
 
-    <div class="container">
-        <!-- Tela de Boas-vindas -->
-        <div class="welcome-screen" id="welcomeScreen">
-            <div class="welcome-header">
-                <h1>Para você</h1>
-            </div>
-            <p class="welcome-text">Digite seu nome para abrir esta cartinha especial preparada com carinho</p>
-            <input 
-                type="text" 
-                class="name-input" 
-                id="nameInput" 
-                placeholder="Seu nome aqui..."
-                autocomplete="off"
-            >
-            <button class="btn btn-primary" onclick="startLetter()">Continuar</button>
-        </div>
+  <canvas id="scene"></canvas>
 
-        <!-- Tela da Cartinha -->
-        <div class="letter-screen" id="letterScreen">
-            <div class="letter-header">
-                <h1>BOM DIA, <span id="nameDisplay">OLÁ</span></h1>
-            </div>
+  <div class="hud hud-top-right" id="timerHud">t 0.00s</div>
+  <div class="hud hud-bottom-left" id="statsHud">
+    rotation 0.00° &nbsp;&nbsp; glints 0<br>
+    letters 0
+  </div>
 
-            <div class="letter-content">
-                <p class="letter-text">Bom dia!</p>
-                <p class="letter-text">Espero que seu dia seja incrível e abençoado!</p>
-                
-                <p class="letter-text">E não esqueça que você é uma pessoa forte, corajosa, incrível e maravilhosa, alguém que chegou pra fazer diferença. Uma pessoa cheia de sonhos e objetivos pela frente, que chegou para mudar as coisas. A única pessoa que consegue trazer tranquilidade nos momentos de confusão, você chegou fazendo morada. Só para lembrar que eu estou por aqui se precisar. 🦋🦋🦋✨🦋🦋🦋🦋🦋🦋🦋🦋</p>
-                
-                <p class="letter-text" style="text-align: center; font-weight: 700; color: var(--accent-color);">Tenha um excelente dia! 🦋</p>
-
-                <div class="questions-section">
-                    <div class="questions-title">Responde aqui pra mim? 🥺</div>
-
-                    <!-- 17 Perguntas Originais + Sonhou Comigo + Hoje Tem -->
-                    <div class="question-group">
-                        <label class="question-label">1. Dormiu bem?</label>
-                        <select class="question-select" id="q1">
-                            <option value="">Selecione...</option>
-                            <option value="Sim, muito bem!">Sim, muito bem!</option>
-                            <option value="Mais ou menos... 🥺">Mais ou menos... 🥺</option>
-                            <option value="Não muito... 💔">Não muito... 💔</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">2. Sonhou comigo? 💭</label>
-                        <select class="question-select" id="q2">
-                            <option value="">Selecione...</option>
-                            <option value="Sim, a noite toda!">Sim, a noite toda!</option>
-                            <option value="Sim, sonhei sim! 🤭">Sim, sonhei sim! 🤭</option>
-                            <option value="Não lembro... 🥺">Não lembro... 🥺</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">3. Já acordou?</label>
-                        <select class="question-select" id="q3">
-                            <option value="">Selecione...</option>
-                            <option value="Sim, já acordei! 😊">Sim, já acordei! 😊</option>
-                            <option value="Ainda com sono... 😴">Ainda com sono... 😴</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">4. Acordou suada(o)? (nem que seja de calor) 🤭</label>
-                        <select class="question-select" id="q4">
-                            <option value="">Selecione...</option>
-                            <option value="Sim, suei um pouco! 😅">Sim, suei um pouco! 😅</option>
-                            <option value="Sim, bastante kkkk 😳">Sim, bastante kkkk 😳</option>
-                            <option value="Não, sequinha(o)! 😌">Não, sequinha(o)! 😌</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">5. Já levantou?</label>
-                        <select class="question-select" id="q5">
-                            <option value="">Selecione...</option>
-                            <option value="Sim, já levantei! 🛏️">Sim, já levantei! 🛏️</option>
-                            <option value="Ainda tô na cama... 🛌">Ainda tô na cama... 🛌</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">6. Já tomou café?</label>
-                        <select class="question-select" id="q6">
-                            <option value="">Selecione...</option>
-                            <option value="Sim, já tomei! ☕">Sim, já tomei! ☕</option>
-                            <option value="Ainda não... 🍞">Ainda não... 🍞</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">7. Já escovou os dentes?</label>
-                        <select class="question-select" id="q7">
-                            <option value="">Selecione...</option>
-                            <option value="Sim, estão limpinhos! ✨">Sim, estão limpinhos! ✨</option>
-                            <option value="Vou escovar agora! 🪥">Vou escovar agora! 🪥</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">8. Já tomou seu banho?</label>
-                        <select class="question-select" id="q8">
-                            <option value="">Selecione...</option>
-                            <option value="Sim, banho tomado! 🚿">Sim, banho tomado! 🚿</option>
-                            <option value="Ainda vou tomar! 🧼">Ainda vou tomar! 🧼</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">9. Já penteou o cabelo?</label>
-                        <select class="question-select" id="q9">
-                            <option value="">Selecione...</option>
-                            <option value="Sim, cabelo penteado! 💇‍♀️">Sim, penteadinho! 💇‍♀️</option>
-                            <option value="Ainda não... ✨">Ainda não... ✨</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">10. Já colocou a roupa que você mais gosta?</label>
-                        <select class="question-select" id="q10">
-                            <option value="">Selecione...</option>
-                            <option value="Sim, com a minha favorita! 👗">Sim, com a favorita! 👗</option>
-                            <option value="Ainda escolhendo... 🤔">Ainda escolhendo... 🤔</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">11. Já se olhou no espelho?</label>
-                        <select class="question-select" id="q11">
-                            <option value="">Selecione...</option>
-                            <option value="Sim, olhei sim! ✨">Sim, olhei sim! ✨</option>
-                            <option value="Vou olhar agora! 🪞">Vou olhar agora! 🪞</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">12. Já arrumou a cama?</label>
-                        <select class="question-select" id="q12">
-                            <option value="">Selecione...</option>
-                            <option value="Sim, arrumadinha! 🛏️">Sim, certinho! 🛏️</option>
-                            <option value="Vou arrumar depois! 😅">Vou arrumar depois! 😅</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">13. Organizou tudo certinho?</label>
-                        <select class="question-select" id="q13">
-                            <option value="">Selecione...</option>
-                            <option value="Sim, tudo dobrado! 👌">Sim, tudo organizado! 👌</option>
-                            <option value="Ainda falta um pouco...">Ainda falta um pouco...</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">14. Já foi ao banheiro?</label>
-                        <select class="question-select" id="q14">
-                            <option value="">Selecione...</option>
-                            <option value="Sim, já fui! 😂">Sim, já fui! 😂</option>
-                            <option value="Ainda não... 🚽">Ainda não... 🚽</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">15. Já organizou as coisas de casa?</label>
-                        <select class="question-select" id="q15">
-                            <option value="">Selecione...</option>
-                            <option value="Sim, já fiz! 🍼">Sim, já fiz! 🍼</option>
-                            <option value="Vou fazer agora!">Vou fazer agora!</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">16. Fez uma oração? 🙏</label>
-                        <select class="question-select" id="q16">
-                            <option value="">Selecione...</option>
-                            <option value="Sim, agradeci a Deus! 🙏">Sim, agradeci a Deus! 🙏</option>
-                            <option value="Vou fazer agora! ✨">Vou fazer agora! ✨</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">17. Como está o ânimo hoje? 😏🔥</label>
-                        <select class="question-select" id="q17">
-                            <option value="">Selecione...</option>
-                            <option value="Com certeza, com muita energia! 😈">Com certeza, com muita energia! 😈</option>
-                            <option value="Mais ou menos... 🤭">Mais ou menos... 🤭</option>
-                            <option value="Dia tranquilo por aqui! 🔥">Dia tranquilo por aqui! 🔥</option>
-                            <option value="Hoje não, tô com preguiça kkk 😴">Hoje não, tô com preguiça kkk 😴</option>
-                        </select>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">Como foi sua noite?</label>
-                        <textarea class="question-textarea" id="q18" placeholder="Conta pra mim..."></textarea>
-                    </div>
-
-                    <div class="question-group">
-                        <label class="question-label">E como está sendo seu dia?</label>
-                        <textarea class="question-textarea" id="q19" placeholder="Como está indo?"></textarea>
-                    </div>
-                </div>
-
-                <button class="btn-send" onclick="sendToWhatsApp()">Enviar Respostas para o Rubens 🚀</button>
-
-                <div class="signature">
-                    <div class="signature-from">Um abraço,</div>
-                    <div class="signature-name">Rubens</div>
-                </div>
-            </div>
-        </div>
+  <div class="proposal-container" id="proposalBox">
+    <div class="girl-name">Zaya</div>
+    <div class="question" id="questionText">Casa comigo?</div>
+    <div class="buttons" id="btnGroup">
+      <button class="btn btn-yes" id="btnYes">Sim 💍</button>
+      <button class="btn btn-no" id="btnNo">Não</button>
     </div>
+    <div class="accepted-message" id="acceptedMsg">
+      Para sempre nós dois. ❤️✨
+    </div>
+  </div>
 
-    <script>
-        function createFloatingHearts() {
-            const container = document.getElementById('heartsContainer');
-            for (let i = 0; i < 15; i++) {
-                const heart = document.createElement('div');
-                heart.className = 'heart';
-                heart.textContent = '❤️';
-                heart.style.left = Math.random() * 100 + '%';
-                heart.style.animationDelay = Math.random() * 5 + 's';
-                heart.style.animationDuration = (Math.random() * 5 + 6) + 's';
-                container.appendChild(heart);
-            }
-        }
+  <script>
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+    const timerHud = document.getElementById('timerHud');
+    const statsHud = document.getElementById('statsHud');
+    const proposalBox = document.getElementById('proposalBox');
+    const btnYes = document.getElementById('btnYes');
+    const btnNo = document.getElementById('btnNo');
+    const btnGroup = document.getElementById('btnGroup');
+    const questionText = document.getElementById('questionText');
+    const acceptedMsg = document.getElementById('acceptedMsg');
 
-        function startLetter() {
-            const nameInput = document.getElementById('nameInput');
-            const name = nameInput.value.trim();
+    let W, H, DPR;
+    function resize() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * DPR;
+      canvas.height = H * DPR;
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
 
-            if (!name) {
-                alert('Por favor, digite seu nome!');
-                return;
-            }
+    // Caracteres estilo ASCII / código para formar o anel
+    const CHARS = "ZAYA01+*:;=<>[]{}#@&%$•·";
+    const randomChar = () => CHARS[Math.floor(Math.random() * CHARS.length)];
 
-            document.getElementById('welcomeScreen').classList.add('hidden');
-            document.getElementById('letterScreen').classList.add('active');
-            document.getElementById('nameDisplay').textContent = name.toUpperCase();
-        }
+    // Construção da geometria 3D da aliança + garras + diamante
+    const points = [];
+    const R_BAND = 1.0;       // Raio principal do aro
+    const r_TUBE = 0.17;      // Espessura do aro
+    const CULET_Y = 1.16;     // Base do diamante
+    const GIRDLE_Y = 1.44;    // Cintura do diamante
+    const TABLE_Y = 1.56;     // Topo (mesa) do diamante
 
-        document.addEventListener('DOMContentLoaded', function() {
-            createFloatingHearts();
-            
-            const nameInput = document.getElementById('nameInput');
-            nameInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    startLetter();
-                }
-            });
+    // 1. Aro da aliança (Torus em pé no plano XY)
+    const bandRings = 84;
+    const tubeSegs = 22;
+    for (let i = 0; i < bandRings; i++) {
+      const theta = (i / bandRings) * Math.PI * 2;
+      // Ordem de aparição: de baixo (-PI/2) para cima (+PI/2) pelos dois lados
+      const normY = (Math.sin(theta) + 1) / 2; // 0 embaixo, 1 no topo
+      for (let j = 0; j < tubeSegs; j++) {
+        const phi = (j / tubeSegs) * Math.PI * 2;
+        const r = R_BAND + r_TUBE * Math.cos(phi);
+        const x = r * Math.cos(theta);
+        const y = r * Math.sin(theta);
+        const z = r_TUBE * Math.sin(phi);
+
+        // Normal para iluminação
+        const nx = Math.cos(phi) * Math.cos(theta);
+        const ny = Math.cos(phi) * Math.sin(theta);
+        const nz = Math.sin(phi);
+
+        points.push({
+          x, y, z, nx, ny, nz,
+          part: 'band',
+          order: normY * 0.55, // Aparece entre t = 0.0 e 0.55
+          char: randomChar(),
+          glintPhase: Math.random() * Math.PI * 2
         });
+      }
+    }
 
-        function sendToWhatsApp() {
-            const name = document.getElementById('nameDisplay').textContent;
-            const phone = '5581989501999';
+    // 2. Garras (Prongs) segurando o diamante
+    const prongAngles = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
+    prongAngles.forEach((ang) => {
+      const steps = 16;
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const y = 1.06 + t * (GIRDLE_Y + 0.03 - 1.06);
+        const radius = 0.14 + t * 0.24;
+        const cx = Math.cos(ang) * radius;
+        const cz = Math.sin(ang) * radius;
 
-            const responses = {
-                q1: document.getElementById('q1').value || 'Não respondeu',
-                q2: document.getElementById('q2').value || 'Não respondeu',
-                q3: document.getElementById('q3').value || 'Não respondeu',
-                q4: document.getElementById('q4').value || 'Não respondeu',
-                q5: document.getElementById('q5').value || 'Não respondeu',
-                q6: document.getElementById('q6').value || 'Não respondeu',
-                q7: document.getElementById('q7').value || 'Não respondeu',
-                q8: document.getElementById('q8').value || 'Não respondeu',
-                q9: document.getElementById('q9').value || 'Não respondeu',
-                q10: document.getElementById('q10').value || 'Não respondeu',
-                q11: document.getElementById('q11').value || 'Não respondeu',
-                q12: document.getElementById('q12').value || 'Não respondeu',
-                q13: document.getElementById('q13').value || 'Não respondeu',
-                q14: document.getElementById('q14').value || 'Não respondeu',
-                q15: document.getElementById('q15').value || 'Não respondeu',
-                q16: document.getElementById('q16').value || 'Não respondeu',
-                q17: document.getElementById('q17').value || 'Não respondeu',
-                q18: document.getElementById('q18').value || 'Não respondeu',
-                q19: document.getElementById('q19').value || 'Não respondeu'
-            };
-
-            let texto = `*Respostas de ${name} para o Rubens*\n\n`;
-            texto += `*Dormiu bem?* ${responses.q1}\n`;
-            texto += `*Sonhou comigo?* ${responses.q2}\n`;
-            texto += `*Já acordou?* ${responses.q3}\n`;
-            texto += `*Acordou suada(o)?* ${responses.q4}\n`;
-            texto += `*Já levantou?* ${responses.q5}\n`;
-            texto += `*Tomou café?* ${responses.q6}\n`;
-            texto += `*Escovou os dentes?* ${responses.q7}\n`;
-            texto += `*Banho tomado?* ${responses.q8}\n`;
-            texto += `*Penteou o cabelo?* ${responses.q9}\n`;
-            texto += `*Roupa favorita?* ${responses.q10}\n`;
-            texto += `*Olhou no espelho?* ${responses.q11}\n`;
-            texto += `*Arrumou a cama?* ${responses.q12}\n`;
-            texto += `*Organizou tudo?* ${responses.q13}\n`;
-            texto += `*Foi ao banheiro?* ${responses.q14}\n`;
-            texto += `*Organizou as coisas?* ${responses.q15}\n`;
-            texto += `*Fez oração?* ${responses.q16}\n`;
-            texto += `*Como está o ânimo?* ${responses.q17}\n`;
-            texto += `*Como foi a noite?* ${responses.q18}\n`;
-            texto += `*Como está o dia?* ${responses.q19}`;
-
-            const encodedText = encodeURIComponent(texto);
-            const url = `https://wa.me/${phone}?text=${encodedText}`;
-
-            window.open(url, '_blank');
+        for (let k = 0; k < 4; k++) {
+          const a = (k / 4) * Math.PI * 2;
+          const x = cx + Math.cos(a) * 0.032;
+          const z = cz + Math.sin(a) * 0.032;
+          points.push({
+            x, y, z,
+            nx: Math.cos(ang), ny: 0.3, nz: Math.sin(ang),
+            part: 'prong',
+            order: 0.52 + t * 0.16, // Aparece entre t = 0.52 e 0.68
+            char: randomChar(),
+            glintPhase: Math.random() * Math.PI * 2
+          });
         }
-    </script>
+      }
+    });
+
+    // 3. Diamante lapidado (Pavilhão inferior + Coroa superior + Mesa)
+    const facets = 16;
+    // Pavilhão (ponta até cintura)
+    const pavLayers = 14;
+    for (let l = 1; l <= pavLayers; l++) {
+      const t = l / pavLayers;
+      const y = CULET_Y + t * (GIRDLE_Y - CULET_Y);
+      const rad = t * 0.38;
+      const ringCount = Math.max(6, Math.floor(t * 28));
+      for (let f = 0; f < ringCount; f++) {
+        const a = (f / ringCount) * Math.PI * 2;
+        // Leve facetação octogonal
+        const facetMod = 1 + 0.05 * Math.cos(a * 8);
+        const x = Math.cos(a) * rad * facetMod;
+        const z = Math.sin(a) * rad * facetMod;
+        points.push({
+          x, y, z,
+          nx: Math.cos(a) * 0.8, ny: -0.4, nz: Math.sin(a) * 0.8,
+          part: 'gem',
+          order: 0.66 + t * 0.18, // Aparece entre t = 0.66 e 0.84
+          char: randomChar(),
+          glintPhase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    // Coroa (cintura até mesa)
+    const crownLayers = 7;
+    for (let l = 0; l <= crownLayers; l++) {
+      const t = l / crownLayers;
+      const y = GIRDLE_Y + t * (TABLE_Y - GIRDLE_Y);
+      const rad = 0.38 - t * 0.15;
+      const ringCount = 26;
+      for (let f = 0; f < ringCount; f++) {
+        const a = (f / ringCount) * Math.PI * 2;
+        const facetMod = 1 + 0.04 * Math.cos(a * 8);
+        const x = Math.cos(a) * rad * facetMod;
+        const z = Math.sin(a) * rad * facetMod;
+        points.push({
+          x, y, z,
+          nx: Math.cos(a) * 0.6, ny: 0.8, nz: Math.sin(a) * 0.6,
+          part: 'gem',
+          order: 0.84 + t * 0.12, // Aparece entre t = 0.84 e 0.96
+          char: randomChar(),
+          glintPhase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    // Mesa (topo plano brilhante do diamante)
+    for (let r = 0; r <= 4; r++) {
+      const rad = (r / 4) * 0.21;
+      const count = r === 0 ? 1 : r * 8;
+      for (let k = 0; k < count; k++) {
+        const a = (k / count) * Math.PI * 2;
+        points.push({
+          x: Math.cos(a) * rad,
+          y: TABLE_Y,
+          z: Math.sin(a) * rad,
+          nx: 0, ny: 1, nz: 0,
+          part: 'gem',
+          order: 0.96 + (r / 4) * 0.04, // Completa em 1.00
+          char: randomChar(),
+          glintPhase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    // Partículas de fundo (poeira estelar ASCII)
+    const bgDust = Array.from({ length: 130 }, () => ({
+      x: Math.random() * 2 - 1,
+      y: Math.random() * 2 - 1,
+      speedY: -0.02 - Math.random() * 0.04,
+      alpha: 0.08 + Math.random() * 0.25,
+      char: Math.random() > 0.5 ? '·' : '+'
+    }));
+
+    // Confetes / Corações após o "Sim"
+    let celebrationMode = false;
+    const hearts = [];
+    function spawnCelebration() {
+      celebrationMode = true;
+      for (let i = 0; i < 85; i++) {
+        hearts.push({
+          x: W * 0.5 + (Math.random() - 0.5) * 140,
+          y: H * 0.65,
+          vx: (Math.random() - 0.5) * 8,
+          vy: -4 - Math.random() * 8,
+          size: 12 + Math.random() * 14,
+          alpha: 1,
+          char: ['❤', '✦', '💍', '✨'][Math.floor(Math.random() * 4)]
+        });
+      }
+    }
+
+    // Controle de tempo
+    const startTime = performance.now();
+    const BUILD_DURATION = 5.2; // Tempo em segundos para formar toda a aliança
+    let proposalShown = false;
+
+    function render(now) {
+      const elapsed = (now - startTime) / 1000;
+      const buildProgress = Math.min(elapsed / BUILD_DURATION, 1);
+
+      // Mostra o nome "Zaya" e "Casa comigo?" assim que a aliança se forma
+      if (buildProgress >= 1 && !proposalShown) {
+        proposalShown = true;
+        proposalBox.classList.add('visible');
+      }
+
+      // Fundo preto profundo com leve rastro
+      ctx.fillStyle = '#030305';
+      ctx.fillRect(0, 0, W, H);
+
+      // Poeira estelar de fundo
+      ctx.font = '10px "Fira Code", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const d of bgDust) {
+        d.y += d.speedY * 0.016;
+        if (d.y < -1) d.y = 1;
+        ctx.fillStyle = `rgba(210, 225, 255, ${d.alpha})`;
+        ctx.fillText(d.char, (d.x * 0.5 + 0.5) * W, (d.y * 0.5 + 0.5) * H);
+      }
+
+      // Rotação 3D suave (igual ao vídeo de referência)
+      const rotY = elapsed * 0.65;
+      const rotX = -0.22 + Math.sin(elapsed * 0.7) * 0.07;
+
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+      // Escala responsiva para caber perfeito no celular e deixar espaço para o texto embaixo
+      const scale = Math.min(W, H) * 0.25;
+      const centerX = W * 0.5;
+      const centerY = H * 0.41;
+
+      const projected = [];
+      let visibleCount = 0;
+      let glintCount = 0;
+
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        if (p.order > buildProgress) continue;
+
+        visibleCount++;
+        const fadeIn = Math.min((buildProgress - p.order) * 18, 1);
+
+        // Rotação Y
+        let x1 = p.x * cosY + p.z * sinY;
+        let z1 = -p.x * sinY + p.z * cosY;
+        let y1 = p.y;
+
+        // Rotação X
+        let y2 = y1 * cosX - z1 * sinX;
+        let z2 = y1 * sinX + z1 * cosX;
+
+        // Rotação das normais para iluminação dinâmica
+        let nx1 = p.nx * cosY + p.nz * sinY;
+        let nz1 = -p.nx * sinY + p.nz * cosY;
+        let ny2 = p.ny * cosX - nz1 * sinX;
+        let nz2 = p.ny * sinX + nz1 * cosX;
+
+        // Luz direcional vindo de cima/frente/esquerda
+        const light = Math.max(0.15, nx1 * -0.4 + ny2 * 0.6 + nz2 * 0.7);
+
+        // Brilhos cintilantes (glints) especialmente no diamante e bordas
+        const glintWave = Math.sin(elapsed * 5.5 + p.glintPhase);
+        const isGlint = (p.part === 'gem' && glintWave > 0.86) || (glintWave > 0.965);
+        if (isGlint) glintCount++;
+
+        // Perspectiva 3D
+        const fov = 4.2;
+        const perspective = fov / (fov - z2);
+        const screenX = centerX + x1 * scale * perspective;
+        const screenY = centerY - (y2 - 0.22) * scale * perspective;
+
+        projected.push({
+          screenX,
+          screenY,
+          z: z2,
+          light,
+          fadeIn,
+          isGlint,
+          part: p.part,
+          char: p.char,
+          perspective
+        });
+      }
+
+      // Ordenação Z-buffer (desenha de trás para frente)
+      projected.sort((a, b) => a.z - b.z);
+
+      for (let i = 0; i < projected.length; i++) {
+        const pt = projected[i];
+        const fontSize = Math.max(7, Math.round(9.5 * pt.perspective));
+        ctx.font = `${pt.isGlint ? '700' : '400'} ${fontSize}px "Fira Code", monospace`;
+
+        if (pt.isGlint) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${pt.fadeIn})`;
+          ctx.shadowColor = '#ffffff';
+          ctx.shadowBlur = 10;
+          ctx.fillText('✦', pt.screenX, pt.screenY);
+          ctx.shadowBlur = 0;
+        } else {
+          const alpha = Math.min(1, (0.22 + pt.light * 0.78) * pt.fadeIn);
+          if (pt.part === 'gem') {
+            ctx.fillStyle = `rgba(225, 242, 255, ${alpha})`;
+          } else {
+            ctx.fillStyle = `rgba(215, 220, 230, ${alpha})`;
+          }
+          ctx.fillText(pt.char, pt.screenX, pt.screenY);
+        }
+      }
+
+      // Animação de celebração ao aceitar
+      if (celebrationMode) {
+        for (let i = hearts.length - 1; i >= 0; i--) {
+          const h = hearts[i];
+          h.x += h.vx;
+          h.y += h.vy;
+          h.vy += 0.14;
+          h.alpha -= 0.008;
+          if (h.alpha <= 0) {
+            hearts.splice(i, 1);
+            continue;
+          }
+          ctx.font = `${h.size}px sans-serif`;
+          ctx.fillStyle = `rgba(255, 225, 235, ${h.alpha})`;
+          ctx.fillText(h.char, h.x, h.y);
+        }
+      }
+
+      // Atualiza HUD estilo código
+      const deg = ((rotY * 180) / Math.PI) % 360;
+      timerHud.textContent = `t ${elapsed.toFixed(2)}s`;
+      statsHud.innerHTML = `rotation ${deg.toFixed(2)}° &nbsp;&nbsp; glints ${glintCount}<br>letters ${visibleCount}`;
+
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+
+    // Botão "Não" foge ao tentar clicar/tocar
+    function dodgeNoButton() {
+      const maxX = Math.min(130, W * 0.32);
+      const maxY = 90;
+      const randX = (Math.random() * 2 - 1) * maxX;
+      const randY = -20 - Math.random() * maxY;
+      btnNo.style.transform = `translate(${randX}px, ${randY}px)`;
+    }
+
+    btnNo.addEventListener('mouseover', dodgeNoButton);
+    btnNo.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      dodgeNoButton();
+    }, { passive: false });
+
+    // Ação ao clicar em "Sim"
+    btnYes.addEventListener('click', () => {
+      spawnCelebration();
+      setInterval(spawnCelebration, 1400);
+      btnGroup.style.display = 'none';
+      questionText.textContent = 'Ela disse SIM! 💍';
+      acceptedMsg.style.display = 'block';
+    });
+  </script>
 </body>
 </html>
