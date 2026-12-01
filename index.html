@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Para Zaya</title>
+  <title>Cofre Secreto — Para Zaya</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Fira+Code:wght@400;500;700&family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap');
 
@@ -36,7 +36,7 @@
       z-index: 2;
       font-family: 'Fira Code', monospace;
       font-size: 11px;
-      color: rgba(255, 255, 255, 0.35);
+      color: rgba(255, 255, 255, 0.32);
       pointer-events: none;
       letter-spacing: 0.5px;
       transition: color 1.2s ease;
@@ -49,7 +49,7 @@
     .hud-top-right {
       top: 16px;
       right: 18px;
-      color: rgba(255, 190, 150, 0.55);
+      color: rgba(255, 190, 150, 0.52);
     }
 
     .hud-bottom-left {
@@ -58,11 +58,154 @@
       line-height: 1.5;
     }
 
+    /* Painel da senha sobre o cofre preto fechado */
+    .vault-ui {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .vault-ui.unlocked {
+      opacity: 0;
+      transform: scale(0.94);
+      pointer-events: none;
+    }
+
+    .vault-panel {
+      width: 100%;
+      max-width: 290px;
+      background: linear-gradient(180deg, #0e0e12 0%, #070709 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 22px 20px 18px;
+      text-align: center;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.9),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .vault-status {
+      font-family: 'Fira Code', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 6px;
+    }
+
+    .vault-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.15rem;
+      letter-spacing: 2px;
+      color: #f3f5fa;
+      margin-bottom: 14px;
+    }
+
+    .pin-display {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 10px;
+      background: #040406;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+
+    .pin-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .pin-dot.filled {
+      background: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+    }
+
+    .pin-display.error {
+      border-color: rgba(235, 55, 75, 0.75);
+      animation: shake 0.35s ease;
+    }
+
+    .pin-display.error .pin-dot {
+      border-color: #eb374b;
+      background: #eb374b;
+    }
+
+    .pin-display.success {
+      border-color: rgba(255, 210, 100, 0.85);
+    }
+
+    .pin-display.success .pin-dot {
+      border-color: #ffd264;
+      background: #ffd264;
+      box-shadow: 0 0 12px rgba(255, 210, 100, 0.85);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .key-btn {
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #121217;
+      color: #f0f2f8;
+      font-family: 'Fira Code', monospace;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .key-btn:hover {
+      background: #1a1a22;
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .key-btn:active {
+      transform: scale(0.94);
+      background: #22222c;
+    }
+
+    .key-btn.action-key {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .vault-hint {
+      font-family: 'Fira Code', monospace;
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.38);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    /* Bloco do pedido após o anel se formar */
     .proposal-container {
       position: fixed;
       left: 0;
       right: 0;
-      bottom: 8%;
+      bottom: 6.5%;
       z-index: 5;
       display: flex;
       flex-direction: column;
@@ -83,7 +226,7 @@
 
     .girl-name {
       font-family: 'Cinzel', serif;
-      font-size: clamp(2.1rem, 7vw, 3.2rem);
+      font-size: clamp(2rem, 6.8vw, 3rem);
       font-weight: 700;
       letter-spacing: 5px;
       text-transform: uppercase;
@@ -91,7 +234,7 @@
       text-shadow:
         0 0 12px rgba(255, 255, 255, 0.8),
         0 0 28px rgba(210, 230, 255, 0.45);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       transition: color 1.2s ease, text-shadow 1.2s ease;
     }
 
@@ -104,11 +247,11 @@
 
     .question {
       font-family: 'Montserrat', sans-serif;
-      font-size: clamp(1.15rem, 4vw, 1.55rem);
+      font-size: clamp(1.1rem, 3.8vw, 1.45rem);
       font-weight: 300;
       letter-spacing: 3px;
       color: rgba(240, 244, 255, 0.92);
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
 
     .buttons {
@@ -116,14 +259,14 @@
       gap: 18px;
       align-items: center;
       justify-content: center;
-      min-height: 48px;
+      min-height: 46px;
     }
 
     .btn {
-      padding: 12px 30px;
+      padding: 11px 28px;
       border-radius: 999px;
       font-family: 'Montserrat', sans-serif;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       letter-spacing: 1.5px;
       cursor: pointer;
@@ -167,7 +310,7 @@
 
     .accepted-actions {
       display: none;
-      margin-top: 6px;
+      margin-top: 4px;
       justify-content: center;
       opacity: 0;
       transform: translateY(10px);
@@ -179,6 +322,7 @@
       transform: translateY(0);
     }
 
+    /* Certificado de Compromisso */
     .certificate-overlay {
       position: fixed;
       inset: 0;
@@ -249,723 +393,4 @@
     .cert-recipient {
       font-family: 'Great Vibes', cursive;
       font-size: clamp(2.4rem, 9vw, 3.2rem);
-      color: #fff0c2;
-      text-shadow: 0 0 18px rgba(255, 205, 85, 0.45);
-      line-height: 1.15;
-      margin: 6px 0 12px;
-    }
-
-    .cert-vow {
-      font-size: 0.92rem;
-      color: rgba(255, 248, 232, 0.9);
-      line-height: 1.65;
-      margin-bottom: 18px;
-      padding: 0 6px;
-    }
-
-    .cert-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(245, 195, 85, 0.25);
-      font-family: 'Fira Code', monospace;
-      font-size: 11px;
-      color: rgba(255, 226, 155, 0.78);
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-    }
-
-    .cert-actions {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .cert-actions .btn {
-      padding: 10px 20px;
-      font-size: 0.82rem;
-      letter-spacing: 1px;
-    }
-
-    @media print {
-      body * {
-        visibility: hidden;
-      }
-      .certificate-overlay, .certificate-overlay * {
-        visibility: visible;
-      }
-      .certificate-overlay {
-        position: static;
-        background: #ffffff;
-        backdrop-filter: none;
-      }
-      .certificate-card {
-        background: #fffdf7;
-        color: #1a1408;
-        border-color: #b8862b;
-        box-shadow: none;
-      }
-      .cert-title, .cert-recipient, .cert-vow, .cert-meta, .cert-subtitle {
-        color: #1a1408 !important;
-        text-shadow: none !important;
-      }
-      .cert-actions {
-        display: none !important;
-      }
-    }
-  </style>
-</head>
-<body>
-
-  <canvas id="scene"></canvas>
-
-  <div class="hud hud-top-right" id="timerHud">t 0.00s</div>
-  <div class="hud hud-bottom-left" id="statsHud">
-    rotation 0.00° &nbsp;&nbsp; glints 0<br>
-    letters 0
-  </div>
-
-  <div class="proposal-container" id="proposalBox">
-    <div class="girl-name">Zaya</div>
-    <div class="question" id="questionText">Casa comigo?</div>
-    <div class="buttons" id="btnGroup">
-      <button class="btn btn-yes" id="btnYes">Sim</button>
-      <button class="btn btn-no" id="btnNo">Não</button>
-    </div>
-    <div class="accepted-actions" id="acceptedActions">
-      <button class="btn btn-gold" id="btnOpenCert">Ver Certificado</button>
-    </div>
-  </div>
-
-  <div class="certificate-overlay" id="certOverlay">
-    <div class="certificate-card">
-      <div class="cert-tag">Registro Oficial de Compromisso</div>
-      <div class="cert-title">Certificado de Compromisso</div>
-      <div class="cert-subtitle">Certifica-se que, diante de uma aliança de ouro, o pedido foi aceito por:</div>
-      <div class="cert-recipient">Zaya</div>
-      <div class="cert-vow">
-        Com o brilho do ouro e a promessa de parceria, respeito, carinho e cumplicidade, este compromisso marca o início de uma nova história juntos.
-      </div>
-      <div class="cert-meta">
-        <span id="certDate">Data: --/--/----</span>
-        <span id="certCode">ID: COMP-ZAYA</span>
-      </div>
-      <div class="cert-actions">
-        <button class="btn btn-gold" id="btnPrintCert">Salvar / Imprimir</button>
-        <button class="btn btn-outline-gold" id="btnCloseCert">Voltar ao Anel</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const canvas = document.getElementById('scene');
-    const ctx = canvas.getContext('2d');
-    const timerHud = document.getElementById('timerHud');
-    const statsHud = document.getElementById('statsHud');
-    const proposalBox = document.getElementById('proposalBox');
-    const btnYes = document.getElementById('btnYes');
-    const btnNo = document.getElementById('btnNo');
-    const btnGroup = document.getElementById('btnGroup');
-    const acceptedActions = document.getElementById('acceptedActions');
-    const questionText = document.getElementById('questionText');
-    const certOverlay = document.getElementById('certOverlay');
-    const btnOpenCert = document.getElementById('btnOpenCert');
-    const btnPrintCert = document.getElementById('btnPrintCert');
-    const btnCloseCert = document.getElementById('btnCloseCert');
-    const certDate = document.getElementById('certDate');
-    const certCode = document.getElementById('certCode');
-
-    const CERT_BUTTON_DELAY = 4000;
-    const CRYSTAL_COUNT = 32;
-
-    let W, H, DPR;
-    function resize() {
-      DPR = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = W * DPR;
-      canvas.height = H * DPR;
-      canvas.style.width = W + 'px';
-      canvas.style.height = H + 'px';
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    const METAL_CHARS = "ZAYA@#&%$*+=:;-/\\|01";
-    const GEM_CHARS = "◇◆✦✧✶+*.:";
-    const VEIN_CHARS = "~≈∿⌇";
-    const BOX_CHARS = "#+=|-·";
-
-    const pickChar = (pool) => pool[Math.floor(Math.random() * pool.length)];
-
-    function getVeinIntensity(theta, phi) {
-      const v1 = Math.abs(Math.sin(theta * 3 + Math.cos(theta * 4) * 0.75 - phi * 0.8));
-      const v2 = Math.abs(Math.cos(theta * 4 - Math.sin(theta * 5) * 0.65 + phi * 1.2));
-      if (v1 < 0.11 || v2 < 0.095) return 1.0;
-      if (v1 < 0.19 || v2 < 0.17) return 0.5;
-      return 0;
-    }
-
-    // --- CAIXA DO ANEL 3D (Base + Tampa articulada atrás) ---
-    const boxBasePoints = [];
-    const boxLidPoints = [];
-
-    const BW = 0.78; // Meia largura (X)
-    const BD = 0.68; // Meia profundidade (Z)
-    const BH = 0.44; // Altura da base (Y de -1.55 a -1.11)
-    const BASE_BOTTOM_Y = -1.55;
-    const BASE_TOP_Y = BASE_BOTTOM_Y + BH;
-    const LID_H = 0.18;
-
-    function sampleSegment(x1, y1, z1, x2, y2, z2, steps, targetArr, isLid = false) {
-      for (let s = 0; s <= steps; s++) {
-        const t = s / steps;
-        targetArr.push({
-          x: x1 + (x2 - x1) * t,
-          y: y1 + (y2 - y1) * t,
-          z: z1 + (z2 - z1) * t,
-          isLid,
-          char: pickChar(BOX_CHARS)
-        });
-      }
-    }
-
-    // Arestas da base da caixa
-    const cornersBase = [
-      [-BW, BASE_BOTTOM_Y, -BD], [BW, BASE_BOTTOM_Y, -BD],
-      [BW, BASE_BOTTOM_Y, BD],  [-BW, BASE_BOTTOM_Y, BD],
-      [-BW, BASE_TOP_Y, -BD],   [BW, BASE_TOP_Y, -BD],
-      [BW, BASE_TOP_Y, BD],    [-BW, BASE_TOP_Y, BD]
-    ];
-    const edges = [
-      [0,1],[1,2],[2,3],[3,0],
-      [4,5],[5,6],[6,7],[7,4],
-      [0,4],[1,5],[2,6],[3,7]
-    ];
-    edges.forEach(([a, b]) => {
-      sampleSegment(...cornersBase[a], ...cornersBase[b], 14, boxBasePoints, false);
-    });
-    // Detalhe frontal da base (fecho/borda)
-    sampleSegment(-BW * 0.85, BASE_TOP_Y - 0.04, BD, BW * 0.85, BASE_TOP_Y - 0.04, BD, 12, boxBasePoints, false);
-
-    // Pontos da tampa em coordenadas locais relativas à dobradiça traseira (hingeY = BASE_TOP_Y, hingeZ = -BD)
-    const hingeY = BASE_TOP_Y;
-    const hingeZ = -BD;
-    const lidCornersRel = [
-      [-BW, 0, 0],        [BW, 0, 0],
-      [BW, 0, BD * 2],     [-BW, 0, BD * 2],
-      [-BW, LID_H, 0],     [BW, LID_H, 0],
-      [BW, LID_H, BD * 2], [-BW, LID_H, BD * 2]
-    ];
-    edges.forEach(([a, b]) => {
-      sampleSegment(...lidCornersRel[a], ...lidCornersRel[b], 12, boxLidPoints, true);
-    });
-    // Preenchimento leve do topo da tampa
-    for (let gx = -0.7; gx <= 0.7; gx += 0.28) {
-      sampleSegment(gx, LID_H, 0.15, gx, LID_H, BD * 2 - 0.12, 6, boxLidPoints, true);
-    }
-
-    // --- ANEL CRISTALINO 3D ---
-    const crystalOrderMap = new Map();
-    for (let c = 0; c < CRYSTAL_COUNT; c++) {
-      const baseProgress = c / CRYSTAL_COUNT;
-      const jitter = ((c * 7) % 5 - 2) * 0.014;
-      crystalOrderMap.set(c, Math.max(0, Math.min(0.98, baseProgress + jitter)));
-    }
-
-    function assignCrystalIndex(theta, y, part) {
-      if (part === 'band') {
-        const upNorm = (Math.sin(theta) + 1) * 0.5;
-        const side = Math.cos(theta) >= 0 ? 0 : 9;
-        return Math.min(17, side + Math.floor(upNorm * 8.99));
-      }
-      if (part === 'prong') {
-        const prongIdx = Math.floor(((theta + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 0.5));
-        return 18 + Math.min(3, prongIdx);
-      }
-      const heightRatio = Math.max(0, Math.min(0.999, (y - 1.16) / (1.56 - 1.16)));
-      const tier = Math.floor(heightRatio * 2.5);
-      const sector = Math.floor(((theta + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 0.5));
-      return 22 + Math.min(2, tier) * 4 + Math.min(3, sector);
-    }
-
-    const points = [];
-    const R_BAND = 0.82;
-    const r_TUBE = 0.145;
-    const RING_OFFSET_Y = -0.35; // Posicionado logo acima da base da caixa aberta
-    const CULET_Y = RING_OFFSET_Y + 0.95;
-    const GIRDLE_Y = RING_OFFSET_Y + 1.18;
-    const TABLE_Y = RING_OFFSET_Y + 1.28;
-
-    function addPoint(base) {
-      const crystalId = assignCrystalIndex(base.theta, base.y, base.part);
-      const order = crystalOrderMap.get(crystalId) ?? 0;
-      points.push({
-        ...base,
-        crystalId,
-        order
-      });
-    }
-
-    const bandRings = 96;
-    const tubeSegs = 26;
-    for (let i = 0; i < bandRings; i++) {
-      const theta = (i / bandRings) * Math.PI * 2;
-      for (let j = 0; j < tubeSegs; j++) {
-        const phi = (j / tubeSegs) * Math.PI * 2;
-        const veinStrength = getVeinIntensity(theta, phi);
-        const rOffset = veinStrength > 0 ? r_TUBE * 0.96 : r_TUBE;
-        const r = R_BAND + rOffset * Math.cos(phi);
-        const y = RING_OFFSET_Y + r * Math.sin(theta);
-
-        addPoint({
-          x: r * Math.cos(theta),
-          y,
-          z: rOffset * Math.sin(phi),
-          nx: Math.cos(phi) * Math.cos(theta),
-          ny: Math.cos(phi) * Math.sin(theta),
-          nz: Math.sin(phi),
-          part: 'band',
-          vein: veinStrength,
-          theta,
-          char: veinStrength > 0.7 ? pickChar(VEIN_CHARS) : pickChar(METAL_CHARS),
-          glintPhase: Math.random() * Math.PI * 2
-        });
-      }
-    }
-
-    const prongAngles = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
-    prongAngles.forEach((ang) => {
-      const steps = 16;
-      for (let s = 0; s <= steps; s++) {
-        const t = s / steps;
-        const y = RING_OFFSET_Y + 0.87 + t * ((GIRDLE_Y - RING_OFFSET_Y) + 0.02 - 0.87);
-        const radius = 0.11 + t * 0.20;
-        const cx = Math.cos(ang) * radius;
-        const cz = Math.sin(ang) * radius;
-        for (let k = 0; k < 4; k++) {
-          const a = (k / 4) * Math.PI * 2;
-          addPoint({
-            x: cx + Math.cos(a) * 0.028,
-            y,
-            z: cz + Math.sin(a) * 0.028,
-            nx: Math.cos(ang),
-            ny: 0.3,
-            nz: Math.sin(ang),
-            part: 'prong',
-            vein: s < 5 && k === 0 ? 0.5 : 0,
-            theta: ang,
-            char: pickChar(METAL_CHARS),
-            glintPhase: Math.random() * Math.PI * 2
-          });
-        }
-      }
-    });
-
-    const pavLayers = 15;
-    for (let l = 1; l <= pavLayers; l++) {
-      const t = l / pavLayers;
-      const y = CULET_Y + t * (GIRDLE_Y - CULET_Y);
-      const rad = t * 0.32;
-      const ringCount = Math.max(6, Math.floor(t * 30));
-      for (let f = 0; f < ringCount; f++) {
-        const a = (f / ringCount) * Math.PI * 2;
-        const facetMod = 1 + 0.05 * Math.cos(a * 8);
-        addPoint({
-          x: Math.cos(a) * rad * facetMod,
-          y,
-          z: Math.sin(a) * rad * facetMod,
-          nx: Math.cos(a) * 0.85,
-          ny: -0.35,
-          nz: Math.sin(a) * 0.85,
-          part: 'gem',
-          vein: 0,
-          theta: a,
-          char: pickChar(GEM_CHARS),
-          glintPhase: Math.random() * Math.PI * 2
-        });
-      }
-    }
-
-    const crownLayers = 8;
-    for (let l = 0; l <= crownLayers; l++) {
-      const t = l / crownLayers;
-      const y = GIRDLE_Y + t * (TABLE_Y - GIRDLE_Y);
-      const rad = 0.32 - t * 0.13;
-      const ringCount = 28;
-      for (let f = 0; f < ringCount; f++) {
-        const a = (f / ringCount) * Math.PI * 2;
-        const facetMod = 1 + 0.04 * Math.cos(a * 8);
-        addPoint({
-          x: Math.cos(a) * rad * facetMod,
-          y,
-          z: Math.sin(a) * rad * facetMod,
-          nx: Math.cos(a) * 0.65,
-          ny: 0.75,
-          nz: Math.sin(a) * 0.65,
-          part: 'gem',
-          vein: 0,
-          theta: a,
-          char: pickChar(GEM_CHARS),
-          glintPhase: Math.random() * Math.PI * 2
-        });
-      }
-    }
-
-    for (let r = 0; r <= 4; r++) {
-      const rad = (r / 4) * 0.18;
-      const count = r === 0 ? 1 : r * 8;
-      for (let k = 0; k < count; k++) {
-        const a = (k / count) * Math.PI * 2;
-        addPoint({
-          x: Math.cos(a) * rad,
-          y: TABLE_Y,
-          z: Math.sin(a) * rad,
-          nx: 0, ny: 1, nz: 0,
-          part: 'gem',
-          vein: 0,
-          theta: a,
-          char: pickChar(GEM_CHARS),
-          glintPhase: Math.random() * Math.PI * 2
-        });
-      }
-    }
-
-    const bgDust = Array.from({ length: 100 }, () => ({
-      x: Math.random() * 2 - 1,
-      y: Math.random() * 2 - 1,
-      speedY: -0.02 - Math.random() * 0.03,
-      alpha: 0.07 + Math.random() * 0.2,
-      char: Math.random() > 0.5 ? '·' : '+'
-    }));
-
-    let isGold = false;
-    let goldStartTime = 0;
-    const GOLD_BUILD_DURATION = 3.2;
-
-    function lerp(a, b, t) {
-      return a + (b - a) * t;
-    }
-
-    function clamp01(v) {
-      return Math.max(0, Math.min(1, v));
-    }
-
-    function easeOutCubic(t) {
-      return 1 - Math.pow(1 - t, 3);
-    }
-
-    const startTime = performance.now();
-    // Linha do tempo:
-    // 0.0s .. 1.4s -> Caixa aparece fechada
-    // 1.4s .. 2.8s -> Tampa da caixa abre para trás
-    // 2.8s .. 7.2s -> Anel cristalino se forma cristal por cristal
-    const BOX_APPEAR_END = 1.4;
-    const LID_OPEN_START = 1.4;
-    const LID_OPEN_END = 2.8;
-    const RING_BUILD_START = 2.8;
-    const RING_BUILD_DURATION = 4.4;
-    let proposalShown = false;
-
-    function render(now) {
-      const elapsed = (now - startTime) / 1000;
-
-      const boxVisibleProgress = clamp01(elapsed / BOX_APPEAR_END);
-      const lidOpenRaw = clamp01((elapsed - LID_OPEN_START) / (LID_OPEN_END - LID_OPEN_START));
-      const lidOpenProgress = easeOutCubic(lidOpenRaw);
-      // Tampa abre para trás (ângulo negativo em X) até ~112 graus
-      const lidAngle = -lidOpenProgress * 1.95;
-
-      const ringBuildProgress = clamp01((elapsed - RING_BUILD_START) / RING_BUILD_DURATION);
-
-      if (ringBuildProgress >= 1 && !proposalShown) {
-        proposalShown = true;
-        proposalBox.classList.add('visible');
-      }
-
-      const goldProgress = isGold
-        ? clamp01(((now - goldStartTime) / 1000) / GOLD_BUILD_DURATION)
-        : 0;
-
-      const beatCycle = (elapsed * 1.25) % 1;
-      const pulse1 = Math.exp(-Math.pow((beatCycle - 0.16) * 14, 2));
-      const pulse2 = Math.exp(-Math.pow((beatCycle - 0.34) * 16, 2)) * 0.7;
-      const heartPulse = clamp01(pulse1 + pulse2);
-
-      ctx.fillStyle = '#030305';
-      ctx.fillRect(0, 0, W, H);
-
-      ctx.font = '10px "Fira Code", monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      for (const d of bgDust) {
-        d.y += d.speedY * 0.016;
-        if (d.y < -1) d.y = 1;
-        const dr = Math.round(lerp(210, 255, goldProgress));
-        const dg = Math.round(lerp(225, 215, goldProgress));
-        const db = Math.round(lerp(255, 120, goldProgress));
-        ctx.fillStyle = `rgba(${dr}, ${dg}, ${db}, ${d.alpha})`;
-        ctx.fillText(d.char, (d.x * 0.5 + 0.5) * W, (d.y * 0.5 + 0.5) * H);
-      }
-
-      const rotY = elapsed * 0.58;
-      const rotX = -0.18 + Math.sin(elapsed * 0.65) * 0.05;
-
-      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-
-      const cosLid = Math.cos(lidAngle), sinLid = Math.sin(lidAngle);
-
-      const scale = Math.min(W, H) * 0.245;
-      const centerX = W * 0.5;
-      const centerY = H * 0.44;
-
-      const projected = [];
-      let visibleCount = 0;
-      let glintCount = 0;
-      const crystalWindow = 0.14;
-      const fov = 4.4;
-
-      function project3D(px, py, pz) {
-        let x1 = px * cosY + pz * sinY;
-        let z1 = -px * sinY + pz * cosY;
-        let y1 = py;
-
-        let y2 = y1 * cosX - z1 * sinX;
-        let z2 = y1 * sinX + z1 * cosX;
-
-        const perspective = fov / (fov - z2);
-        return {
-          screenX: centerX + x1 * scale * perspective,
-          screenY: centerY - y2 * scale * perspective,
-          z: z2,
-          perspective
-        };
-      }
-
-      // 1. Pontos da base da caixa
-      if (boxVisibleProgress > 0) {
-        for (let i = 0; i < boxBasePoints.length; i++) {
-          const bp = boxBasePoints[i];
-          const p = project3D(bp.x, bp.y, bp.z);
-          projected.push({
-            ...p,
-            kind: 'box',
-            fadeIn: boxVisibleProgress,
-            char: bp.char
-          });
-        }
-
-        // 2. Pontos da tampa articulada
-        for (let i = 0; i < boxLidPoints.length; i++) {
-          const lp = boxLidPoints[i];
-          const ry = lp.y * cosLid - lp.z * sinLid;
-          const rz = lp.y * sinLid + lp.z * cosLid;
-          const wx = lp.x;
-          const wy = hingeY + ry;
-          const wz = hingeZ + rz;
-
-          const p = project3D(wx, wy, wz);
-          projected.push({
-            ...p,
-            kind: 'box',
-            fadeIn: boxVisibleProgress,
-            char: lp.char
-          });
-        }
-      }
-
-      // 3. Pontos do anel cristalino se formando após a caixa abrir
-      if (ringBuildProgress > 0) {
-        for (let i = 0; i < points.length; i++) {
-          const pt = points[i];
-          const age = ringBuildProgress - pt.order;
-          if (age < 0) continue;
-
-          visibleCount++;
-          const fadeIn = clamp01(age / crystalWindow);
-          const isCrystalFlash = age < crystalWindow * 0.65;
-
-          const goldAge = isGold ? (goldProgress - pt.order) : -1;
-          const pointGold = isGold ? clamp01(goldAge / crystalWindow) : 0;
-          const isGoldFlash = isGold && goldAge >= 0 && goldAge < crystalWindow * 0.65;
-
-          let nx1 = pt.nx * cosY + pt.nz * sinY;
-          let nz1 = -pt.nx * sinY + pt.nz * cosY;
-          let ny2 = pt.ny * cosX - nz1 * sinX;
-          let nz2 = pt.ny * sinX + nz1 * cosX;
-
-          const light = Math.max(0.18, nx1 * -0.4 + ny2 * 0.6 + nz2 * 0.7);
-          const glintWave = Math.sin(elapsed * 5.2 + pt.glintPhase);
-          const isGlint = (pt.part === 'gem' && glintWave > 0.87) || (glintWave > 0.968) || isCrystalFlash || isGoldFlash;
-          if (isGlint) glintCount++;
-
-          const p = project3D(pt.x, pt.y, pt.z);
-          projected.push({
-            ...p,
-            kind: 'ring',
-            light,
-            fadeIn,
-            isGlint,
-            isCrystalFlash,
-            isGoldFlash,
-            pointGold,
-            vein: pt.vein,
-            theta: pt.theta,
-            part: pt.part,
-            char: pt.char
-          });
-        }
-      }
-
-      projected.sort((a, b) => a.z - b.z);
-
-      for (let i = 0; i < projected.length; i++) {
-        const item = projected[i];
-        const fontSize = Math.max(7.5, Math.round(9.6 * item.perspective));
-
-        if (item.kind === 'box') {
-          ctx.font = `400 ${fontSize}px "Fira Code", monospace`;
-          const br = Math.round(lerp(135, 225, goldProgress));
-          const bg = Math.round(lerp(148, 172, goldProgress));
-          const bb = Math.round(lerp(175, 68, goldProgress));
-          ctx.fillStyle = `rgba(${br}, ${bg}, ${bb}, ${0.55 * item.fadeIn})`;
-          ctx.fillText(item.char, item.screenX, item.screenY);
-          continue;
-        }
-
-        ctx.font = `${(item.isGlint || item.vein > 0.7) ? '700' : '400'} ${fontSize}px "Fira Code", monospace`;
-
-        if (item.vein > 0 && !item.isCrystalFlash && !item.isGoldFlash) {
-          const flowWave = Math.sin(item.theta * 3 - elapsed * 4.2) * 0.5 + 0.5;
-          const pulseBoost = 0.58 + heartPulse * 0.42 * flowWave;
-          const alpha = Math.min(1, (0.48 + item.light * 0.52) * item.fadeIn * pulseBoost);
-
-          const vr = Math.round(lerp(225, 248, item.pointGold));
-          const vg = Math.round(lerp(26, 56, item.pointGold));
-          const vb = Math.round(lerp(48, 42, item.pointGold));
-
-          ctx.fillStyle = `rgba(${vr}, ${vg}, ${vb}, ${alpha})`;
-          if (item.vein > 0.7 && heartPulse > 0.35) {
-            ctx.shadowColor = 'rgba(235, 25, 45, 0.8)';
-            ctx.shadowBlur = 6;
-          }
-          ctx.fillText(item.char, item.screenX, item.screenY);
-          ctx.shadowBlur = 0;
-          continue;
-        }
-
-        if (item.isGlint) {
-          const gr = 255;
-          const gg = Math.round(lerp(255, 226, item.pointGold));
-          const gb = Math.round(lerp(255, 120, item.pointGold));
-          ctx.fillStyle = `rgba(${gr}, ${gg}, ${gb}, ${item.fadeIn})`;
-          ctx.shadowColor = item.pointGold > 0.2 ? '#ffbe3b' : '#ffffff';
-          ctx.shadowBlur = (item.isCrystalFlash || item.isGoldFlash) ? 13 : 9;
-          ctx.fillText((item.isCrystalFlash || item.isGoldFlash) ? '◆' : '✦', item.screenX, item.screenY);
-          ctx.shadowBlur = 0;
-        } else {
-          const alpha = Math.min(1, (0.25 + item.light * 0.75) * item.fadeIn);
-          if (item.part === 'gem') {
-            const r = Math.round(lerp(228, 255, item.pointGold));
-            const g = Math.round(lerp(245, 240, item.pointGold));
-            const b = Math.round(lerp(255, 195, item.pointGold));
-            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
-          } else {
-            const r = Math.round(lerp(218, 255, item.pointGold));
-            const g = Math.round(lerp(224, 196, item.pointGold));
-            const b = Math.round(lerp(235, 72, item.pointGold));
-            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
-          }
-          ctx.fillText(item.char, item.screenX, item.screenY);
-        }
-      }
-
-      const deg = ((rotY * 180) / Math.PI) % 360;
-      const goldPct = Math.round(goldProgress * 100);
-      timerHud.textContent = isGold
-        ? `t ${elapsed.toFixed(2)}s · GOLD ${goldPct}%`
-        : `t ${elapsed.toFixed(2)}s`;
-      statsHud.innerHTML = `rotation ${deg.toFixed(2)}° &nbsp;&nbsp; glints ${glintCount}<br>letters ${visibleCount}`;
-
-      requestAnimationFrame(render);
-    }
-
-    requestAnimationFrame(render);
-
-    function dodgeNoButton() {
-      const maxX = Math.min(130, W * 0.32);
-      const maxY = 90;
-      const randX = (Math.random() * 2 - 1) * maxX;
-      const randY = -20 - Math.random() * maxY;
-      btnNo.style.transform = `translate(${randX}px, ${randY}px)`;
-    }
-
-    btnNo.addEventListener('mouseover', dodgeNoButton);
-    btnNo.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      dodgeNoButton();
-    }, { passive: false });
-
-    function populateCertificateInfo() {
-      const now = new Date();
-      const formattedDate = now.toLocaleDateString('pt-BR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      });
-      const formattedTime = now.toLocaleTimeString('pt-BR', {
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-      const uniqueHash = now.getFullYear().toString().slice(-2) +
-        String(now.getMonth() + 1).padStart(2, '0') +
-        String(now.getDate()).padStart(2, '0') +
-        '-' + Math.floor(1000 + Math.random() * 9000);
-
-      certDate.textContent = `Data: ${formattedDate} · ${formattedTime}`;
-      certCode.textContent = `ID: ZAYA-${uniqueHash}`;
-    }
-
-    btnYes.addEventListener('click', () => {
-      if (!isGold) {
-        isGold = true;
-        goldStartTime = performance.now();
-        proposalBox.classList.add('gold');
-        timerHud.classList.add('gold-mode');
-        statsHud.classList.add('gold-mode');
-
-        btnGroup.style.display = 'none';
-        questionText.textContent = 'Formando em ouro...';
-        populateCertificateInfo();
-
-        setTimeout(() => {
-          questionText.textContent = 'Agora em ouro.';
-        }, GOLD_BUILD_DURATION * 1000);
-
-        setTimeout(() => {
-          acceptedActions.style.display = 'flex';
-          requestAnimationFrame(() => {
-            acceptedActions.classList.add('show-cert-btn');
-          });
-        }, CERT_BUTTON_DELAY);
-      }
-    });
-
-    btnOpenCert.addEventListener('click', () => {
-      certOverlay.classList.add('open');
-    });
-
-    btnCloseCert.addEventListener('click', () => {
-      certOverlay.classList.remove('open');
-    });
-
-    btnPrintCert.addEventListener('click', () => {
-      window.print();
-    });
-  </script>
-</body>
-</html>
+      
