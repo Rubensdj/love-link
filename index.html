@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Para Zaya 💍</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Fira+Code:wght@400;500&family=Montserrat:wght@300;400;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Fira+Code:wght@400;500&family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap');
 
     * {
       box-sizing: border-box;
@@ -31,7 +31,6 @@
       z-index: 1;
     }
 
-    /* Telemetria discreta estilo terminal no topo/rodapé */
     .hud {
       position: fixed;
       z-index: 2;
@@ -40,6 +39,11 @@
       color: rgba(255, 255, 255, 0.35);
       pointer-events: none;
       letter-spacing: 0.5px;
+      transition: color 1.2s ease;
+    }
+
+    .hud.gold-mode {
+      color: rgba(255, 212, 110, 0.65);
     }
 
     .hud-top-right {
@@ -54,12 +58,11 @@
       line-height: 1.5;
     }
 
-    /* Bloco do pedido que surge após a aliança se formar */
     .proposal-container {
       position: fixed;
       left: 0;
       right: 0;
-      bottom: 9%;
+      bottom: 8%;
       z-index: 5;
       display: flex;
       flex-direction: column;
@@ -91,6 +94,15 @@
         0 0 45px rgba(180, 210, 255, 0.35);
       margin-bottom: 6px;
       animation: pulseGlow 3s infinite ease-in-out;
+      transition: color 1.2s ease, text-shadow 1.2s ease;
+    }
+
+    .proposal-container.gold .girl-name {
+      color: #ffe299;
+      text-shadow:
+        0 0 14px rgba(255, 210, 90, 0.9),
+        0 0 32px rgba(245, 176, 39, 0.65),
+        0 0 55px rgba(212, 145, 20, 0.4);
     }
 
     .question {
@@ -119,7 +131,7 @@
       font-weight: 600;
       letter-spacing: 1.5px;
       cursor: pointer;
-      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
     }
 
     .btn-yes {
@@ -141,14 +153,146 @@
       backdrop-filter: blur(4px);
     }
 
-    .accepted-message {
+    .btn-gold {
+      background: linear-gradient(135deg, #ffe39f 0%, #e5a93c 100%);
+      color: #160e02;
+      border: none;
+      box-shadow: 0 0 22px rgba(245, 185, 65, 0.5);
+    }
+
+    .btn-gold:hover, .btn-gold:active {
+      transform: scale(1.05);
+      box-shadow: 0 0 32px rgba(255, 210, 95, 0.85);
+    }
+
+    .btn-outline-gold {
+      background: rgba(255, 210, 105, 0.08);
+      color: #ffe299;
+      border: 1px solid rgba(255, 210, 105, 0.45);
+    }
+
+    .btn-outline-gold:hover, .btn-outline-gold:active {
+      background: rgba(255, 210, 105, 0.16);
+    }
+
+    .accepted-actions {
       display: none;
-      margin-top: 8px;
-      font-size: 1.05rem;
-      color: #ffe8b3;
-      text-shadow: 0 0 16px rgba(255, 220, 140, 0.7);
-      letter-spacing: 1.5px;
+      margin-top: 6px;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
       animation: fadeIn 1s ease forwards;
+    }
+
+    /* Modal do Certificado de Compromisso */
+    .certificate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(2, 2, 4, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .certificate-overlay.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .certificate-card {
+      width: 100%;
+      max-width: 470px;
+      background: radial-gradient(circle at top, #1b1508 0%, #0b0905 75%);
+      border: 1.5px solid rgba(245, 195, 85, 0.65);
+      border-radius: 18px;
+      padding: 28px 24px;
+      text-align: center;
+      position: relative;
+      box-shadow:
+        0 0 40px rgba(230, 168, 45, 0.22),
+        inset 0 0 25px rgba(255, 215, 115, 0.08);
+    }
+
+    .certificate-card::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(245, 195, 85, 0.28);
+      border-radius: 13px;
+      pointer-events: none;
+    }
+
+    .cert-tag {
+      font-family: 'Fira Code', monospace;
+      font-size: 10.5px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #e6b85c;
+      margin-bottom: 8px;
+    }
+
+    .cert-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.35rem, 5vw, 1.8rem);
+      font-weight: 700;
+      color: #ffdf8e;
+      letter-spacing: 2px;
+      margin-bottom: 14px;
+    }
+
+    .cert-subtitle {
+      font-size: 0.88rem;
+      color: rgba(255, 245, 220, 0.78);
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    .cert-recipient {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.4rem, 9vw, 3.2rem);
+      color: #fff0c2;
+      text-shadow: 0 0 18px rgba(255, 205, 85, 0.45);
+      line-height: 1.15;
+      margin: 6px 0 12px;
+    }
+
+    .cert-vow {
+      font-size: 0.92rem;
+      color: rgba(255, 248, 232, 0.9);
+      line-height: 1.65;
+      margin-bottom: 18px;
+      padding: 0 6px;
+    }
+
+    .cert-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(245, 195, 85, 0.25);
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+      color: rgba(255, 226, 155, 0.78);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .cert-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .cert-actions .btn {
+      padding: 10px 20px;
+      font-size: 0.82rem;
+      letter-spacing: 1px;
     }
 
     @keyframes pulseGlow {
@@ -163,6 +307,33 @@
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      .certificate-overlay, .certificate-overlay * {
+        visibility: visible;
+      }
+      .certificate-overlay {
+        position: static;
+        background: #ffffff;
+        backdrop-filter: none;
+      }
+      .certificate-card {
+        background: #fffdf7;
+        color: #1a1408;
+        border-color: #b8862b;
+        box-shadow: none;
+      }
+      .cert-title, .cert-recipient, .cert-vow, .cert-meta, .cert-subtitle {
+        color: #1a1408 !important;
+        text-shadow: none !important;
+      }
+      .cert-actions {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -183,8 +354,30 @@
       <button class="btn btn-yes" id="btnYes">Sim 💍</button>
       <button class="btn btn-no" id="btnNo">Não</button>
     </div>
-    <div class="accepted-message" id="acceptedMsg">
-      Para sempre nós dois. ❤️✨
+    <div class="accepted-actions" id="acceptedActions">
+      <button class="btn btn-gold" id="btnOpenCert">Ver Certificado 📜</button>
+      <button class="btn btn-outline-gold" id="btnReplayRing">Admirar Anel Dourado ✨</button>
+    </div>
+  </div>
+
+  <!-- Certificado de Compromisso -->
+  <div class="certificate-overlay" id="certOverlay">
+    <div class="certificate-card">
+      <div class="cert-tag">✦ Registro Oficial de Compromisso ✦</div>
+      <div class="cert-title">Certificado de Compromisso</div>
+      <div class="cert-subtitle">Certifica-se que, diante de uma aliança de ouro brilhante, o pedido foi aceito por:</div>
+      <div class="cert-recipient">Zaya</div>
+      <div class="cert-vow">
+        Com o brilho do ouro e a promessa de parceria, respeito, carinho e cumplicidade, este compromisso marca o início de uma nova história juntos.
+      </div>
+      <div class="cert-meta">
+        <span id="certDate">Data: --/--/----</span>
+        <span id="certCode">ID: COMP-ZAYA</span>
+      </div>
+      <div class="cert-actions">
+        <button class="btn btn-gold" id="btnPrintCert">Salvar / Imprimir</button>
+        <button class="btn btn-outline-gold" id="btnCloseCert">Ver Anel em Ouro</button>
+      </div>
     </div>
   </div>
 
@@ -197,8 +390,15 @@
     const btnYes = document.getElementById('btnYes');
     const btnNo = document.getElementById('btnNo');
     const btnGroup = document.getElementById('btnGroup');
+    const acceptedActions = document.getElementById('acceptedActions');
     const questionText = document.getElementById('questionText');
-    const acceptedMsg = document.getElementById('acceptedMsg');
+    const certOverlay = document.getElementById('certOverlay');
+    const btnOpenCert = document.getElementById('btnOpenCert');
+    const btnReplayRing = document.getElementById('btnReplayRing');
+    const btnPrintCert = document.getElementById('btnPrintCert');
+    const btnCloseCert = document.getElementById('btnCloseCert');
+    const certDate = document.getElementById('certDate');
+    const certCode = document.getElementById('certCode');
 
     let W, H, DPR;
     function resize() {
@@ -214,48 +414,41 @@
     window.addEventListener('resize', resize);
     resize();
 
-    // Caracteres estilo ASCII / código para formar o anel
     const CHARS = "ZAYA01+*:;=<>[]{}#@&%$•·";
     const randomChar = () => CHARS[Math.floor(Math.random() * CHARS.length)];
 
-    // Construção da geometria 3D da aliança + garras + diamante
     const points = [];
-    const R_BAND = 1.0;       // Raio principal do aro
-    const r_TUBE = 0.17;      // Espessura do aro
-    const CULET_Y = 1.16;     // Base do diamante
-    const GIRDLE_Y = 1.44;    // Cintura do diamante
-    const TABLE_Y = 1.56;     // Topo (mesa) do diamante
+    const R_BAND = 1.0;
+    const r_TUBE = 0.17;
+    const CULET_Y = 1.16;
+    const GIRDLE_Y = 1.44;
+    const TABLE_Y = 1.56;
 
-    // 1. Aro da aliança (Torus em pé no plano XY)
+    // 1. Aro
     const bandRings = 84;
     const tubeSegs = 22;
     for (let i = 0; i < bandRings; i++) {
       const theta = (i / bandRings) * Math.PI * 2;
-      // Ordem de aparição: de baixo (-PI/2) para cima (+PI/2) pelos dois lados
-      const normY = (Math.sin(theta) + 1) / 2; // 0 embaixo, 1 no topo
+      const normY = (Math.sin(theta) + 1) / 2;
       for (let j = 0; j < tubeSegs; j++) {
         const phi = (j / tubeSegs) * Math.PI * 2;
         const r = R_BAND + r_TUBE * Math.cos(phi);
-        const x = r * Math.cos(theta);
-        const y = r * Math.sin(theta);
-        const z = r_TUBE * Math.sin(phi);
-
-        // Normal para iluminação
-        const nx = Math.cos(phi) * Math.cos(theta);
-        const ny = Math.cos(phi) * Math.sin(theta);
-        const nz = Math.sin(phi);
-
         points.push({
-          x, y, z, nx, ny, nz,
+          x: r * Math.cos(theta),
+          y: r * Math.sin(theta),
+          z: r_TUBE * Math.sin(phi),
+          nx: Math.cos(phi) * Math.cos(theta),
+          ny: Math.cos(phi) * Math.sin(theta),
+          nz: Math.sin(phi),
           part: 'band',
-          order: normY * 0.55, // Aparece entre t = 0.0 e 0.55
+          order: normY * 0.55,
           char: randomChar(),
           glintPhase: Math.random() * Math.PI * 2
         });
       }
     }
 
-    // 2. Garras (Prongs) segurando o diamante
+    // 2. Garras
     const prongAngles = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
     prongAngles.forEach((ang) => {
       const steps = 16;
@@ -265,16 +458,17 @@
         const radius = 0.14 + t * 0.24;
         const cx = Math.cos(ang) * radius;
         const cz = Math.sin(ang) * radius;
-
         for (let k = 0; k < 4; k++) {
           const a = (k / 4) * Math.PI * 2;
-          const x = cx + Math.cos(a) * 0.032;
-          const z = cz + Math.sin(a) * 0.032;
           points.push({
-            x, y, z,
-            nx: Math.cos(ang), ny: 0.3, nz: Math.sin(ang),
+            x: cx + Math.cos(a) * 0.032,
+            y,
+            z: cz + Math.sin(a) * 0.032,
+            nx: Math.cos(ang),
+            ny: 0.3,
+            nz: Math.sin(ang),
             part: 'prong',
-            order: 0.52 + t * 0.16, // Aparece entre t = 0.52 e 0.68
+            order: 0.52 + t * 0.16,
             char: randomChar(),
             glintPhase: Math.random() * Math.PI * 2
           });
@@ -282,9 +476,7 @@
       }
     });
 
-    // 3. Diamante lapidado (Pavilhão inferior + Coroa superior + Mesa)
-    const facets = 16;
-    // Pavilhão (ponta até cintura)
+    // 3. Diamante
     const pavLayers = 14;
     for (let l = 1; l <= pavLayers; l++) {
       const t = l / pavLayers;
@@ -293,22 +485,22 @@
       const ringCount = Math.max(6, Math.floor(t * 28));
       for (let f = 0; f < ringCount; f++) {
         const a = (f / ringCount) * Math.PI * 2;
-        // Leve facetação octogonal
         const facetMod = 1 + 0.05 * Math.cos(a * 8);
-        const x = Math.cos(a) * rad * facetMod;
-        const z = Math.sin(a) * rad * facetMod;
         points.push({
-          x, y, z,
-          nx: Math.cos(a) * 0.8, ny: -0.4, nz: Math.sin(a) * 0.8,
+          x: Math.cos(a) * rad * facetMod,
+          y,
+          z: Math.sin(a) * rad * facetMod,
+          nx: Math.cos(a) * 0.8,
+          ny: -0.4,
+          nz: Math.sin(a) * 0.8,
           part: 'gem',
-          order: 0.66 + t * 0.18, // Aparece entre t = 0.66 e 0.84
+          order: 0.66 + t * 0.18,
           char: randomChar(),
           glintPhase: Math.random() * Math.PI * 2
         });
       }
     }
 
-    // Coroa (cintura até mesa)
     const crownLayers = 7;
     for (let l = 0; l <= crownLayers; l++) {
       const t = l / crownLayers;
@@ -318,20 +510,21 @@
       for (let f = 0; f < ringCount; f++) {
         const a = (f / ringCount) * Math.PI * 2;
         const facetMod = 1 + 0.04 * Math.cos(a * 8);
-        const x = Math.cos(a) * rad * facetMod;
-        const z = Math.sin(a) * rad * facetMod;
         points.push({
-          x, y, z,
-          nx: Math.cos(a) * 0.6, ny: 0.8, nz: Math.sin(a) * 0.6,
+          x: Math.cos(a) * rad * facetMod,
+          y,
+          z: Math.sin(a) * rad * facetMod,
+          nx: Math.cos(a) * 0.6,
+          ny: 0.8,
+          nz: Math.sin(a) * 0.6,
           part: 'gem',
-          order: 0.84 + t * 0.12, // Aparece entre t = 0.84 e 0.96
+          order: 0.84 + t * 0.12,
           char: randomChar(),
           glintPhase: Math.random() * Math.PI * 2
         });
       }
     }
 
-    // Mesa (topo plano brilhante do diamante)
     for (let r = 0; r <= 4; r++) {
       const rad = (r / 4) * 0.21;
       const count = r === 0 ? 1 : r * 8;
@@ -343,14 +536,13 @@
           z: Math.sin(a) * rad,
           nx: 0, ny: 1, nz: 0,
           part: 'gem',
-          order: 0.96 + (r / 4) * 0.04, // Completa em 1.00
+          order: 0.96 + (r / 4) * 0.04,
           char: randomChar(),
           glintPhase: Math.random() * Math.PI * 2
         });
       }
     }
 
-    // Partículas de fundo (poeira estelar ASCII)
     const bgDust = Array.from({ length: 130 }, () => ({
       x: Math.random() * 2 - 1,
       y: Math.random() * 2 - 1,
@@ -359,65 +551,72 @@
       char: Math.random() > 0.5 ? '·' : '+'
     }));
 
-    // Confetes / Corações após o "Sim"
+    let isGold = false;
+    let goldBlend = 0; // 0 = prata/branco, 1 = ouro
     let celebrationMode = false;
     const hearts = [];
+
     function spawnCelebration() {
       celebrationMode = true;
       for (let i = 0; i < 85; i++) {
         hearts.push({
           x: W * 0.5 + (Math.random() - 0.5) * 140,
-          y: H * 0.65,
+          y: H * 0.62,
           vx: (Math.random() - 0.5) * 8,
           vy: -4 - Math.random() * 8,
           size: 12 + Math.random() * 14,
           alpha: 1,
-          char: ['❤', '✦', '💍', '✨'][Math.floor(Math.random() * 4)]
+          char: ['💛', '✦', '💍', '✨'][Math.floor(Math.random() * 4)]
         });
       }
     }
 
-    // Controle de tempo
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
     const startTime = performance.now();
-    const BUILD_DURATION = 5.2; // Tempo em segundos para formar toda a aliança
+    const BUILD_DURATION = 5.2;
     let proposalShown = false;
 
     function render(now) {
       const elapsed = (now - startTime) / 1000;
       const buildProgress = Math.min(elapsed / BUILD_DURATION, 1);
 
-      // Mostra o nome "Zaya" e "Casa comigo?" assim que a aliança se forma
       if (buildProgress >= 1 && !proposalShown) {
         proposalShown = true;
         proposalBox.classList.add('visible');
       }
 
-      // Fundo preto profundo com leve rastro
+      // Transição suave para ouro quando ela aceitar
+      const targetGold = isGold ? 1 : 0;
+      goldBlend += (targetGold - goldBlend) * 0.035;
+
       ctx.fillStyle = '#030305';
       ctx.fillRect(0, 0, W, H);
 
-      // Poeira estelar de fundo
       ctx.font = '10px "Fira Code", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       for (const d of bgDust) {
         d.y += d.speedY * 0.016;
         if (d.y < -1) d.y = 1;
-        ctx.fillStyle = `rgba(210, 225, 255, ${d.alpha})`;
+        const dr = Math.round(lerp(210, 255, goldBlend));
+        const dg = Math.round(lerp(225, 215, goldBlend));
+        const db = Math.round(lerp(255, 120, goldBlend));
+        ctx.fillStyle = `rgba(${dr}, ${dg}, ${db}, ${d.alpha})`;
         ctx.fillText(d.char, (d.x * 0.5 + 0.5) * W, (d.y * 0.5 + 0.5) * H);
       }
 
-      // Rotação 3D suave (igual ao vídeo de referência)
-      const rotY = elapsed * 0.65;
+      const rotY = elapsed * (isGold ? 0.85 : 0.65);
       const rotX = -0.22 + Math.sin(elapsed * 0.7) * 0.07;
 
       const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
       const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
 
-      // Escala responsiva para caber perfeito no celular e deixar espaço para o texto embaixo
       const scale = Math.min(W, H) * 0.25;
       const centerX = W * 0.5;
-      const centerY = H * 0.41;
+      const centerY = H * 0.40;
 
       const projected = [];
       let visibleCount = 0;
@@ -430,30 +629,23 @@
         visibleCount++;
         const fadeIn = Math.min((buildProgress - p.order) * 18, 1);
 
-        // Rotação Y
         let x1 = p.x * cosY + p.z * sinY;
         let z1 = -p.x * sinY + p.z * cosY;
         let y1 = p.y;
 
-        // Rotação X
         let y2 = y1 * cosX - z1 * sinX;
         let z2 = y1 * sinX + z1 * cosX;
 
-        // Rotação das normais para iluminação dinâmica
         let nx1 = p.nx * cosY + p.nz * sinY;
         let nz1 = -p.nx * sinY + p.nz * cosY;
         let ny2 = p.ny * cosX - nz1 * sinX;
         let nz2 = p.ny * sinX + nz1 * cosX;
 
-        // Luz direcional vindo de cima/frente/esquerda
-        const light = Math.max(0.15, nx1 * -0.4 + ny2 * 0.6 + nz2 * 0.7);
-
-        // Brilhos cintilantes (glints) especialmente no diamante e bordas
-        const glintWave = Math.sin(elapsed * 5.5 + p.glintPhase);
-        const isGlint = (p.part === 'gem' && glintWave > 0.86) || (glintWave > 0.965);
+        const light = Math.max(0.16, nx1 * -0.4 + ny2 * 0.6 + nz2 * 0.7);
+        const glintWave = Math.sin(elapsed * (isGold ? 7.0 : 5.5) + p.glintPhase);
+        const isGlint = (p.part === 'gem' && glintWave > 0.85) || (glintWave > 0.96);
         if (isGlint) glintCount++;
 
-        // Perspectiva 3D
         const fov = 4.2;
         const perspective = fov / (fov - z2);
         const screenX = centerX + x1 * scale * perspective;
@@ -472,7 +664,6 @@
         });
       }
 
-      // Ordenação Z-buffer (desenha de trás para frente)
       projected.sort((a, b) => a.z - b.z);
 
       for (let i = 0; i < projected.length; i++) {
@@ -481,23 +672,33 @@
         ctx.font = `${pt.isGlint ? '700' : '400'} ${fontSize}px "Fira Code", monospace`;
 
         if (pt.isGlint) {
-          ctx.fillStyle = `rgba(255, 255, 255, ${pt.fadeIn})`;
-          ctx.shadowColor = '#ffffff';
-          ctx.shadowBlur = 10;
+          const gr = Math.round(lerp(255, 255, goldBlend));
+          const gg = Math.round(lerp(255, 226, goldBlend));
+          const gb = Math.round(lerp(255, 130, goldBlend));
+          ctx.fillStyle = `rgba(${gr}, ${gg}, ${gb}, ${pt.fadeIn})`;
+          ctx.shadowColor = isGold ? '#ffbe3b' : '#ffffff';
+          ctx.shadowBlur = isGold ? 14 : 10;
           ctx.fillText('✦', pt.screenX, pt.screenY);
           ctx.shadowBlur = 0;
         } else {
-          const alpha = Math.min(1, (0.22 + pt.light * 0.78) * pt.fadeIn);
+          const alpha = Math.min(1, (0.24 + pt.light * 0.76) * pt.fadeIn);
           if (pt.part === 'gem') {
-            ctx.fillStyle = `rgba(225, 242, 255, ${alpha})`;
+            // Diamante mantém brilho cristalino com leve toque dourado no modo ouro
+            const r = Math.round(lerp(225, 255, goldBlend));
+            const g = Math.round(lerp(242, 240, goldBlend));
+            const b = Math.round(lerp(255, 195, goldBlend));
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
           } else {
-            ctx.fillStyle = `rgba(215, 220, 230, ${alpha})`;
+            // Aro e garras mudam de prata/branco para ouro rico
+            const r = Math.round(lerp(215, 255, goldBlend));
+            const g = Math.round(lerp(220, 196, goldBlend));
+            const b = Math.round(lerp(230, 72, goldBlend));
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
           }
           ctx.fillText(pt.char, pt.screenX, pt.screenY);
         }
       }
 
-      // Animação de celebração ao aceitar
       if (celebrationMode) {
         for (let i = hearts.length - 1; i >= 0; i--) {
           const h = hearts[i];
@@ -510,14 +711,13 @@
             continue;
           }
           ctx.font = `${h.size}px sans-serif`;
-          ctx.fillStyle = `rgba(255, 225, 235, ${h.alpha})`;
+          ctx.fillStyle = `rgba(255, 232, 165, ${h.alpha})`;
           ctx.fillText(h.char, h.x, h.y);
         }
       }
 
-      // Atualiza HUD estilo código
       const deg = ((rotY * 180) / Math.PI) % 360;
-      timerHud.textContent = `t ${elapsed.toFixed(2)}s`;
+      timerHud.textContent = `t ${elapsed.toFixed(2)}s${isGold ? ' · GOLD' : ''}`;
       statsHud.innerHTML = `rotation ${deg.toFixed(2)}° &nbsp;&nbsp; glints ${glintCount}<br>letters ${visibleCount}`;
 
       requestAnimationFrame(render);
@@ -525,7 +725,6 @@
 
     requestAnimationFrame(render);
 
-    // Botão "Não" foge ao tentar clicar/tocar
     function dodgeNoButton() {
       const maxX = Math.min(130, W * 0.32);
       const maxY = 90;
@@ -540,13 +739,66 @@
       dodgeNoButton();
     }, { passive: false });
 
-    // Ação ao clicar em "Sim"
+    function populateCertificateInfo() {
+      const now = new Date();
+      const formattedDate = now.toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      });
+      const formattedTime = now.toLocaleTimeString('pt-BR', {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      const uniqueHash = now.getFullYear().toString().slice(-2) +
+        String(now.getMonth() + 1).padStart(2, '0') +
+        String(now.getDate()).padStart(2, '0') +
+        '-' + Math.floor(1000 + Math.random() * 9000);
+
+      certDate.textContent = `Data: ${formattedDate} · ${formattedTime}`;
+      certCode.textContent = `ID: ZAYA-${uniqueHash}`;
+    }
+
+    let celebrationTimer = null;
+
     btnYes.addEventListener('click', () => {
+      if (!isGold) {
+        isGold = true;
+        proposalBox.classList.add('gold');
+        timerHud.classList.add('gold-mode');
+        statsHud.classList.add('gold-mode');
+        if (navigator.vibrate) navigator.vibrate([80, 50, 120]);
+
+        spawnCelebration();
+        celebrationTimer = setInterval(spawnCelebration, 1600);
+        btnGroup.style.display = 'none';
+        questionText.textContent = 'Agora em ouro, para sempre! 💛';
+        acceptedActions.style.display = 'flex';
+        populateCertificateInfo();
+
+        setTimeout(() => {
+          certOverlay.classList.add('open');
+        }, 950);
+      } else {
+        certOverlay.classList.add('open');
+      }
+    });
+
+    btnOpenCert.addEventListener('click', () => {
+      certOverlay.classList.add('open');
+    });
+
+    btnCloseCert.addEventListener('click', () => {
+      certOverlay.classList.remove('open');
+    });
+
+    btnReplayRing.addEventListener('click', () => {
+      certOverlay.classList.remove('open');
       spawnCelebration();
-      setInterval(spawnCelebration, 1400);
-      btnGroup.style.display = 'none';
-      questionText.textContent = 'Ela disse SIM! 💍';
-      acceptedMsg.style.display = 'block';
+    });
+
+    btnPrintCert.addEventListener('click', () => {
+      window.print();
     });
   </script>
 </body>
