@@ -131,7 +131,7 @@
       font-weight: 600;
       letter-spacing: 1.5px;
       cursor: pointer;
-      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease, opacity 0.6s ease;
     }
 
     .btn-yes {
@@ -157,12 +157,12 @@
       background: linear-gradient(135deg, #ffe39f 0%, #e5a93c 100%);
       color: #160e02;
       border: none;
-      box-shadow: 0 0 22px rgba(245, 185, 65, 0.5);
+      box-shadow: 0 0 22px rgba(245, 185, 65, 0.55);
     }
 
     .btn-gold:hover, .btn-gold:active {
-      transform: scale(1.05);
-      box-shadow: 0 0 32px rgba(255, 210, 95, 0.85);
+      transform: scale(1.06);
+      box-shadow: 0 0 34px rgba(255, 210, 95, 0.9);
     }
 
     .btn-outline-gold {
@@ -181,7 +181,14 @@
       gap: 12px;
       flex-wrap: wrap;
       justify-content: center;
-      animation: fadeIn 1s ease forwards;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .accepted-actions.show-cert-btn {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     /* Modal do Certificado de Compromisso */
@@ -304,11 +311,6 @@
       }
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
     @media print {
       body * {
         visibility: hidden;
@@ -356,7 +358,6 @@
     </div>
     <div class="accepted-actions" id="acceptedActions">
       <button class="btn btn-gold" id="btnOpenCert">Ver Certificado 📜</button>
-      <button class="btn btn-outline-gold" id="btnReplayRing">Admirar Anel Dourado ✨</button>
     </div>
   </div>
 
@@ -376,7 +377,7 @@
       </div>
       <div class="cert-actions">
         <button class="btn btn-gold" id="btnPrintCert">Salvar / Imprimir</button>
-        <button class="btn btn-outline-gold" id="btnCloseCert">Ver Anel em Ouro</button>
+        <button class="btn btn-outline-gold" id="btnCloseCert">Voltar ao Anel</button>
       </div>
     </div>
   </div>
@@ -394,11 +395,13 @@
     const questionText = document.getElementById('questionText');
     const certOverlay = document.getElementById('certOverlay');
     const btnOpenCert = document.getElementById('btnOpenCert');
-    const btnReplayRing = document.getElementById('btnReplayRing');
     const btnPrintCert = document.getElementById('btnPrintCert');
     const btnCloseCert = document.getElementById('btnCloseCert');
     const certDate = document.getElementById('certDate');
     const certCode = document.getElementById('certCode');
+
+    // Tempo em milissegundos para o botão do certificado aparecer após o "Sim"
+    const CERT_BUTTON_DELAY = 3500;
 
     let W, H, DPR;
     function resize() {
@@ -552,7 +555,7 @@
     }));
 
     let isGold = false;
-    let goldBlend = 0; // 0 = prata/branco, 1 = ouro
+    let goldBlend = 0;
     let celebrationMode = false;
     const hearts = [];
 
@@ -588,7 +591,6 @@
         proposalBox.classList.add('visible');
       }
 
-      // Transição suave para ouro quando ela aceitar
       const targetGold = isGold ? 1 : 0;
       goldBlend += (targetGold - goldBlend) * 0.035;
 
@@ -683,13 +685,11 @@
         } else {
           const alpha = Math.min(1, (0.24 + pt.light * 0.76) * pt.fadeIn);
           if (pt.part === 'gem') {
-            // Diamante mantém brilho cristalino com leve toque dourado no modo ouro
             const r = Math.round(lerp(225, 255, goldBlend));
             const g = Math.round(lerp(242, 240, goldBlend));
             const b = Math.round(lerp(255, 195, goldBlend));
             ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
           } else {
-            // Aro e garras mudam de prata/branco para ouro rico
             const r = Math.round(lerp(215, 255, goldBlend));
             const g = Math.round(lerp(220, 196, goldBlend));
             const b = Math.round(lerp(230, 72, goldBlend));
@@ -759,8 +759,6 @@
       certCode.textContent = `ID: ZAYA-${uniqueHash}`;
     }
 
-    let celebrationTimer = null;
-
     btnYes.addEventListener('click', () => {
       if (!isGold) {
         isGold = true;
@@ -770,17 +768,18 @@
         if (navigator.vibrate) navigator.vibrate([80, 50, 120]);
 
         spawnCelebration();
-        celebrationTimer = setInterval(spawnCelebration, 1600);
+        setInterval(spawnCelebration, 1600);
         btnGroup.style.display = 'none';
         questionText.textContent = 'Agora em ouro, para sempre! 💛';
-        acceptedActions.style.display = 'flex';
         populateCertificateInfo();
 
+        // Demora um tempo para mostrar o botão de ver o certificado
         setTimeout(() => {
-          certOverlay.classList.add('open');
-        }, 950);
-      } else {
-        certOverlay.classList.add('open');
+          acceptedActions.style.display = 'flex';
+          requestAnimationFrame(() => {
+            acceptedActions.classList.add('show-cert-btn');
+          });
+        }, CERT_BUTTON_DELAY);
       }
     });
 
@@ -790,11 +789,6 @@
 
     btnCloseCert.addEventListener('click', () => {
       certOverlay.classList.remove('open');
-    });
-
-    btnReplayRing.addEventListener('click', () => {
-      certOverlay.classList.remove('open');
-      spawnCelebration();
     });
 
     btnPrintCert.addEventListener('click', () => {
