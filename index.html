@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Para Zaya 💍</title>
+  <title>Para Zaya</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Fira+Code:wght@400;500&family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap');
 
@@ -89,20 +89,17 @@
       text-transform: uppercase;
       color: #ffffff;
       text-shadow:
-        0 0 12px rgba(255, 255, 255, 0.85),
-        0 0 28px rgba(210, 230, 255, 0.55),
-        0 0 45px rgba(180, 210, 255, 0.35);
+        0 0 12px rgba(255, 255, 255, 0.8),
+        0 0 28px rgba(210, 230, 255, 0.45);
       margin-bottom: 6px;
-      animation: pulseGlow 3s infinite ease-in-out;
       transition: color 1.2s ease, text-shadow 1.2s ease;
     }
 
     .proposal-container.gold .girl-name {
       color: #ffe299;
       text-shadow:
-        0 0 14px rgba(255, 210, 90, 0.9),
-        0 0 32px rgba(245, 176, 39, 0.65),
-        0 0 55px rgba(212, 145, 20, 0.4);
+        0 0 14px rgba(255, 210, 90, 0.85),
+        0 0 32px rgba(245, 176, 39, 0.55);
     }
 
     .question {
@@ -111,7 +108,6 @@
       font-weight: 300;
       letter-spacing: 3px;
       color: rgba(240, 244, 255, 0.92);
-      text-shadow: 0 0 14px rgba(255, 255, 255, 0.4);
       margin-bottom: 22px;
     }
 
@@ -131,19 +127,18 @@
       font-weight: 600;
       letter-spacing: 1.5px;
       cursor: pointer;
-      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease, opacity 0.6s ease;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease, opacity 0.7s ease;
     }
 
     .btn-yes {
       background: linear-gradient(135deg, #ffffff 0%, #dce7ff 100%);
       color: #05070d;
       border: none;
-      box-shadow: 0 0 20px rgba(255, 255, 255, 0.45);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
     }
 
     .btn-yes:hover, .btn-yes:active {
-      transform: scale(1.07);
-      box-shadow: 0 0 30px rgba(255, 255, 255, 0.85);
+      transform: scale(1.06);
     }
 
     .btn-no {
@@ -157,12 +152,11 @@
       background: linear-gradient(135deg, #ffe39f 0%, #e5a93c 100%);
       color: #160e02;
       border: none;
-      box-shadow: 0 0 22px rgba(245, 185, 65, 0.55);
+      box-shadow: 0 0 20px rgba(245, 185, 65, 0.45);
     }
 
     .btn-gold:hover, .btn-gold:active {
-      transform: scale(1.06);
-      box-shadow: 0 0 34px rgba(255, 210, 95, 0.9);
+      transform: scale(1.05);
     }
 
     .btn-outline-gold {
@@ -171,15 +165,9 @@
       border: 1px solid rgba(255, 210, 105, 0.45);
     }
 
-    .btn-outline-gold:hover, .btn-outline-gold:active {
-      background: rgba(255, 210, 105, 0.16);
-    }
-
     .accepted-actions {
       display: none;
       margin-top: 6px;
-      gap: 12px;
-      flex-wrap: wrap;
       justify-content: center;
       opacity: 0;
       transform: translateY(10px);
@@ -191,7 +179,6 @@
       transform: translateY(0);
     }
 
-    /* Modal do Certificado de Compromisso */
     .certificate-overlay {
       position: fixed;
       inset: 0;
@@ -203,7 +190,7 @@
       justify-content: center;
       padding: 18px;
       opacity: 0;
-      transition: opacity 0.6s ease;
+      transition: opacity 0.5s ease;
     }
 
     .certificate-overlay.open {
@@ -221,7 +208,7 @@
       text-align: center;
       position: relative;
       box-shadow:
-        0 0 40px rgba(230, 168, 45, 0.22),
+        0 0 40px rgba(230, 168, 45, 0.2),
         inset 0 0 25px rgba(255, 215, 115, 0.08);
     }
 
@@ -302,15 +289,6 @@
       letter-spacing: 1px;
     }
 
-    @keyframes pulseGlow {
-      0%, 100% {
-        text-shadow: 0 0 12px rgba(255, 255, 255, 0.85), 0 0 28px rgba(210, 230, 255, 0.55);
-      }
-      50% {
-        text-shadow: 0 0 18px rgba(255, 255, 255, 1), 0 0 40px rgba(220, 238, 255, 0.85);
-      }
-    }
-
     @media print {
       body * {
         visibility: hidden;
@@ -353,20 +331,19 @@
     <div class="girl-name">Zaya</div>
     <div class="question" id="questionText">Casa comigo?</div>
     <div class="buttons" id="btnGroup">
-      <button class="btn btn-yes" id="btnYes">Sim 💍</button>
+      <button class="btn btn-yes" id="btnYes">Sim</button>
       <button class="btn btn-no" id="btnNo">Não</button>
     </div>
     <div class="accepted-actions" id="acceptedActions">
-      <button class="btn btn-gold" id="btnOpenCert">Ver Certificado 📜</button>
+      <button class="btn btn-gold" id="btnOpenCert">Ver Certificado</button>
     </div>
   </div>
 
-  <!-- Certificado de Compromisso -->
   <div class="certificate-overlay" id="certOverlay">
     <div class="certificate-card">
-      <div class="cert-tag">✦ Registro Oficial de Compromisso ✦</div>
+      <div class="cert-tag">Registro Oficial de Compromisso</div>
       <div class="cert-title">Certificado de Compromisso</div>
-      <div class="cert-subtitle">Certifica-se que, diante de uma aliança de ouro brilhante, o pedido foi aceito por:</div>
+      <div class="cert-subtitle">Certifica-se que, diante de uma aliança de ouro, o pedido foi aceito por:</div>
       <div class="cert-recipient">Zaya</div>
       <div class="cert-vow">
         Com o brilho do ouro e a promessa de parceria, respeito, carinho e cumplicidade, este compromisso marca o início de uma nova história juntos.
@@ -400,8 +377,7 @@
     const certDate = document.getElementById('certDate');
     const certCode = document.getElementById('certCode');
 
-    // Tempo em milissegundos para o botão do certificado aparecer após o "Sim"
-    const CERT_BUTTON_DELAY = 3500;
+    const CERT_BUTTON_DELAY = 3000;
 
     let W, H, DPR;
     function resize() {
@@ -427,7 +403,6 @@
     const GIRDLE_Y = 1.44;
     const TABLE_Y = 1.56;
 
-    // 1. Aro
     const bandRings = 84;
     const tubeSegs = 22;
     for (let i = 0; i < bandRings; i++) {
@@ -451,7 +426,6 @@
       }
     }
 
-    // 2. Garras
     const prongAngles = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
     prongAngles.forEach((ang) => {
       const steps = 16;
@@ -479,7 +453,6 @@
       }
     });
 
-    // 3. Diamante
     const pavLayers = 14;
     for (let l = 1; l <= pavLayers; l++) {
       const t = l / pavLayers;
@@ -546,33 +519,16 @@
       }
     }
 
-    const bgDust = Array.from({ length: 130 }, () => ({
+    const bgDust = Array.from({ length: 110 }, () => ({
       x: Math.random() * 2 - 1,
       y: Math.random() * 2 - 1,
-      speedY: -0.02 - Math.random() * 0.04,
-      alpha: 0.08 + Math.random() * 0.25,
+      speedY: -0.02 - Math.random() * 0.035,
+      alpha: 0.08 + Math.random() * 0.22,
       char: Math.random() > 0.5 ? '·' : '+'
     }));
 
     let isGold = false;
     let goldBlend = 0;
-    let celebrationMode = false;
-    const hearts = [];
-
-    function spawnCelebration() {
-      celebrationMode = true;
-      for (let i = 0; i < 85; i++) {
-        hearts.push({
-          x: W * 0.5 + (Math.random() - 0.5) * 140,
-          y: H * 0.62,
-          vx: (Math.random() - 0.5) * 8,
-          vy: -4 - Math.random() * 8,
-          size: 12 + Math.random() * 14,
-          alpha: 1,
-          char: ['💛', '✦', '💍', '✨'][Math.floor(Math.random() * 4)]
-        });
-      }
-    }
 
     function lerp(a, b, t) {
       return a + (b - a) * t;
@@ -610,7 +566,7 @@
         ctx.fillText(d.char, (d.x * 0.5 + 0.5) * W, (d.y * 0.5 + 0.5) * H);
       }
 
-      const rotY = elapsed * (isGold ? 0.85 : 0.65);
+      const rotY = elapsed * 0.65;
       const rotX = -0.22 + Math.sin(elapsed * 0.7) * 0.07;
 
       const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
@@ -644,8 +600,8 @@
         let nz2 = p.ny * sinX + nz1 * cosX;
 
         const light = Math.max(0.16, nx1 * -0.4 + ny2 * 0.6 + nz2 * 0.7);
-        const glintWave = Math.sin(elapsed * (isGold ? 7.0 : 5.5) + p.glintPhase);
-        const isGlint = (p.part === 'gem' && glintWave > 0.85) || (glintWave > 0.96);
+        const glintWave = Math.sin(elapsed * 5.5 + p.glintPhase);
+        const isGlint = (p.part === 'gem' && glintWave > 0.86) || (glintWave > 0.965);
         if (isGlint) glintCount++;
 
         const fov = 4.2;
@@ -679,7 +635,7 @@
           const gb = Math.round(lerp(255, 130, goldBlend));
           ctx.fillStyle = `rgba(${gr}, ${gg}, ${gb}, ${pt.fadeIn})`;
           ctx.shadowColor = isGold ? '#ffbe3b' : '#ffffff';
-          ctx.shadowBlur = isGold ? 14 : 10;
+          ctx.shadowBlur = isGold ? 12 : 10;
           ctx.fillText('✦', pt.screenX, pt.screenY);
           ctx.shadowBlur = 0;
         } else {
@@ -696,23 +652,6 @@
             ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
           }
           ctx.fillText(pt.char, pt.screenX, pt.screenY);
-        }
-      }
-
-      if (celebrationMode) {
-        for (let i = hearts.length - 1; i >= 0; i--) {
-          const h = hearts[i];
-          h.x += h.vx;
-          h.y += h.vy;
-          h.vy += 0.14;
-          h.alpha -= 0.008;
-          if (h.alpha <= 0) {
-            hearts.splice(i, 1);
-            continue;
-          }
-          ctx.font = `${h.size}px sans-serif`;
-          ctx.fillStyle = `rgba(255, 232, 165, ${h.alpha})`;
-          ctx.fillText(h.char, h.x, h.y);
         }
       }
 
@@ -765,15 +704,11 @@
         proposalBox.classList.add('gold');
         timerHud.classList.add('gold-mode');
         statsHud.classList.add('gold-mode');
-        if (navigator.vibrate) navigator.vibrate([80, 50, 120]);
 
-        spawnCelebration();
-        setInterval(spawnCelebration, 1600);
         btnGroup.style.display = 'none';
-        questionText.textContent = 'Agora em ouro, para sempre! 💛';
+        questionText.textContent = 'Agora em ouro.';
         populateCertificateInfo();
 
-        // Demora um tempo para mostrar o botão de ver o certificado
         setTimeout(() => {
           acceptedActions.style.display = 'flex';
           requestAnimationFrame(() => {
