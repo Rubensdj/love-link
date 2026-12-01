@@ -377,7 +377,8 @@
     const certDate = document.getElementById('certDate');
     const certCode = document.getElementById('certCode');
 
-    const CERT_BUTTON_DELAY = 4200; // Aparece após o ouro terminar de formar o anel
+    const CERT_BUTTON_DELAY = 4200;
+    const CRYSTAL_COUNT = 36; // Quantidade de cristais/facetas que se formam um por vez
 
     let W, H, DPR;
     function resize() {
@@ -398,9 +399,7 @@
     const randomChar = () => CHARS[Math.floor(Math.random() * CHARS.length)];
     const randomVeinChar = () => VEIN_CHARS[Math.floor(Math.random() * VEIN_CHARS.length)];
 
-    // Função que define se um ponto pertence a uma ramificação de vaso sanguíneo no anel
     function getVeinIntensity(theta, phi) {
-      // 3 troncos principais serpenteando pelo aro + ramificações finas
       const branch1 = Math.sin(theta * 3 + Math.sin(theta * 5) * 0.9 - phi);
       const branch2 = Math.cos(theta * 4 - Math.cos(theta * 6) * 0.8 + phi * 1.5);
       const capillary = Math.sin(theta * 9 + phi * 2.5);
@@ -409,9 +408,33 @@
       const d2 = Math.abs(branch2);
       const d3 = Math.abs(capillary);
 
-      if (d1 < 0.14 || d2 < 0.12) return 1.0;       // Vaso principal
-      if (d1 < 0.24 || d2 < 0.21 || d3 < 0.09) return 0.55; // Ramificação secundária
+      if (d1 < 0.14 || d2 < 0.12) return 1.0;
+      if (d1 < 0.24 || d2 < 0.21 || d3 < 0.09) return 0.55;
       return 0;
+    }
+
+    // Distribui cada ponto em um cristal discreto (0 .. CRYSTAL_COUNT - 1)
+    // e embaralha a sequência de aparição para parecer cristal por cristal materializando
+    const crystalSequence = Array.from({ length: CRYSTAL_COUNT }, (_, idx) => idx);
+    for (let i = crystalSequence.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [crystalSequence[i], crystalSequence[j]] = [crystalSequence[j], crystalSequence[i]];
+    }
+
+    function assignCrystalIndex(theta, y, part) {
+      if (part === 'band') {
+        const angleIdx = Math.floor(((theta + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2) * 20);
+        return Math.min(19, angleIdx);
+      }
+      if (part === 'prong') {
+        const prongIdx = Math.floor(((theta + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 0.5));
+        return 20 + Math.min(3, prongIdx);
+      }
+      // Cristais/facetas do diamante (índices 24..35)
+      const heightRatio = Math.max(0, Math.min(0.999, (y - 1.16) / (1.56 - 1.16)));
+      const tier = Math.floor(heightRatio * 3); // 3 camadas de cristais
+      const sector = Math.floor(((theta + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 0.5));
+      return 24 + tier * 4 + Math.min(3, sector);
     }
 
     const points = [];
@@ -421,22 +444,31 @@
     const GIRDLE_Y = 1.44;
     const TABLE_Y = 1.56;
 
-    // 1. Aro com vasos sanguíneos integrados
+    function addPoint(base) {
+      const crystalId = assignCrystalIndex(base.theta, base.y, base.part);
+      const stepInSequence = crystalSequence.indexOf(crystalId);
+      points.push({
+        ...base,
+        crystalId,
+        order: stepInSequence / CRYSTAL_COUNT
+      });
+    }
+
+    // 1. Aro com vasos sanguíneos
     const bandRings = 90;
     const tubeSegs = 24;
     for (let i = 0; i < bandRings; i++) {
       const theta = (i / bandRings) * Math.PI * 2;
-      const normY = (Math.sin(theta) + 1) / 2;
       for (let j = 0; j < tubeSegs; j++) {
         const phi = (j / tubeSegs) * Math.PI * 2;
         const veinStrength = getVeinIntensity(theta, phi);
-        // Vasos ficam levemente mais internos/orgânicos na malha
         const rOffset = veinStrength > 0 ? r_TUBE * 0.94 : r_TUBE;
         const r = R_BAND + rOffset * Math.cos(phi);
+        const y = r * Math.sin(theta);
 
-        points.push({
+        addPoint({
           x: r * Math.cos(theta),
-          y: r * Math.sin(theta),
+          y,
           z: rOffset * Math.sin(phi),
           nx: Math.cos(phi) * Math.cos(theta),
           ny: Math.cos(phi) * Math.sin(theta),
@@ -444,7 +476,6 @@
           part: 'band',
           vein: veinStrength,
           theta,
-          order: normY * 0.55,
           char: veinStrength > 0.7 ? randomVeinChar() : randomChar(),
           glintPhase: Math.random() * Math.PI * 2
         });
@@ -463,7 +494,7 @@
         const cz = Math.sin(ang) * radius;
         for (let k = 0; k < 4; k++) {
           const a = (k / 4) * Math.PI * 2;
-          points.push({
+          addPoint({
             x: cx + Math.cos(a) * 0.032,
             y,
             z: cz + Math.sin(a) * 0.032,
@@ -471,9 +502,8 @@
             ny: 0.3,
             nz: Math.sin(ang),
             part: 'prong',
-            vein: s < 6 && k === 0 ? 0.6 : 0, // Pequena irrigação subindo na base das garras
+            vein: s < 6 && k === 0 ? 0.6 : 0,
             theta: ang,
-            order: 0.52 + t * 0.16,
             char: randomChar(),
             glintPhase: Math.random() * Math.PI * 2
           });
@@ -481,7 +511,7 @@
       }
     });
 
-    // 3. Diamante
+    // 3. Diamante cristalino
     const pavLayers = 14;
     for (let l = 1; l <= pavLayers; l++) {
       const t = l / pavLayers;
@@ -491,7 +521,7 @@
       for (let f = 0; f < ringCount; f++) {
         const a = (f / ringCount) * Math.PI * 2;
         const facetMod = 1 + 0.05 * Math.cos(a * 8);
-        points.push({
+        addPoint({
           x: Math.cos(a) * rad * facetMod,
           y,
           z: Math.sin(a) * rad * facetMod,
@@ -501,7 +531,6 @@
           part: 'gem',
           vein: 0,
           theta: a,
-          order: 0.66 + t * 0.18,
           char: randomChar(),
           glintPhase: Math.random() * Math.PI * 2
         });
@@ -517,7 +546,7 @@
       for (let f = 0; f < ringCount; f++) {
         const a = (f / ringCount) * Math.PI * 2;
         const facetMod = 1 + 0.04 * Math.cos(a * 8);
-        points.push({
+        addPoint({
           x: Math.cos(a) * rad * facetMod,
           y,
           z: Math.sin(a) * rad * facetMod,
@@ -527,7 +556,6 @@
           part: 'gem',
           vein: 0,
           theta: a,
-          order: 0.84 + t * 0.12,
           char: randomChar(),
           glintPhase: Math.random() * Math.PI * 2
         });
@@ -539,7 +567,7 @@
       const count = r === 0 ? 1 : r * 8;
       for (let k = 0; k < count; k++) {
         const a = (k / count) * Math.PI * 2;
-        points.push({
+        addPoint({
           x: Math.cos(a) * rad,
           y: TABLE_Y,
           z: Math.sin(a) * rad,
@@ -547,7 +575,6 @@
           part: 'gem',
           vein: 0,
           theta: a,
-          order: 0.96 + (r / 4) * 0.04,
           char: randomChar(),
           glintPhase: Math.random() * Math.PI * 2
         });
@@ -564,7 +591,7 @@
 
     let isGold = false;
     let goldStartTime = 0;
-    const GOLD_BUILD_DURATION = 3.2; // Segundos para o ouro subir formando o anel todo
+    const GOLD_BUILD_DURATION = 3.2;
 
     function lerp(a, b, t) {
       return a + (b - a) * t;
@@ -575,7 +602,7 @@
     }
 
     const startTime = performance.now();
-    const BUILD_DURATION = 5.2;
+    const BUILD_DURATION = 5.4;
     let proposalShown = false;
 
     function render(now) {
@@ -587,12 +614,10 @@
         proposalBox.classList.add('visible');
       }
 
-      // Progresso da formação do ouro (0 -> 1 subindo pelo anel)
       const goldProgress = isGold
         ? clamp01(((now - goldStartTime) / 1000) / GOLD_BUILD_DURATION)
         : 0;
 
-      // Batimento cardíaco duplo (tum-tum) para pulsar os vasos sanguíneos
       const beatCycle = (elapsed * 1.35) % 1;
       const pulse1 = Math.exp(-Math.pow((beatCycle - 0.15) * 14, 2));
       const pulse2 = Math.exp(-Math.pow((beatCycle - 0.34) * 16, 2)) * 0.75;
@@ -630,18 +655,19 @@
 
       for (let i = 0; i < points.length; i++) {
         const p = points[i];
-        if (p.order > buildProgress) continue;
+        const age = buildProgress - p.order;
+        if (age < 0) continue;
 
         visibleCount++;
-        const fadeIn = Math.min((buildProgress - p.order) * 18, 1);
+        // Cristal surge rápido e estala com brilho na hora em que entra na sequência
+        const stepSpan = 1 / CRYSTAL_COUNT;
+        const fadeIn = clamp01(age / (stepSpan * 0.65));
+        const isCrystalBirth = age < stepSpan * 0.9;
 
-        // Quanto este ponto específico já se transformou em ouro (usando a mesma ordem de baixo para cima)
-        const pointGold = isGold
-          ? clamp01((goldProgress - p.order * 0.88) * 8)
-          : 0;
-
-        // Frente da onda de ouro (onde o ouro está se fundindo naquele exato instante)
-        const isGoldWaveFront = isGold && pointGold > 0.05 && pointGold < 0.92;
+        // Transformação para ouro também acontece cristal por cristal
+        const goldAge = isGold ? (goldProgress - p.order) : -1;
+        const pointGold = isGold ? clamp01(goldAge / (stepSpan * 0.75)) : 0;
+        const isGoldCrystalBirth = isGold && goldAge >= 0 && goldAge < stepSpan * 0.9;
 
         let x1 = p.x * cosY + p.z * sinY;
         let z1 = -p.x * sinY + p.z * cosY;
@@ -657,7 +683,7 @@
 
         const light = Math.max(0.16, nx1 * -0.4 + ny2 * 0.6 + nz2 * 0.7);
         const glintWave = Math.sin(elapsed * 5.5 + p.glintPhase);
-        const isGlint = (p.part === 'gem' && glintWave > 0.86) || (glintWave > 0.965) || isGoldWaveFront;
+        const isGlint = (p.part === 'gem' && glintWave > 0.86) || (glintWave > 0.965) || isCrystalBirth || isGoldCrystalBirth;
         if (isGlint) glintCount++;
 
         const fov = 4.2;
@@ -672,7 +698,8 @@
           light,
           fadeIn,
           isGlint,
-          isGoldWaveFront,
+          isCrystalBirth,
+          isGoldCrystalBirth,
           pointGold,
           vein: p.vein,
           theta: p.theta,
@@ -689,14 +716,11 @@
         const fontSize = Math.max(7, Math.round(9.5 * pt.perspective));
         ctx.font = `${(pt.isGlint || pt.vein > 0.7) ? '700' : '400'} ${fontSize}px "Fira Code", monospace`;
 
-        // Se for um ponto de vaso sanguíneo no anel
-        if (pt.vein > 0 && !pt.isGoldWaveFront) {
-          // Onda de fluxo sanguíneo percorrendo o aro + pulso cardíaco
+        if (pt.vein > 0 && !pt.isCrystalBirth && !pt.isGoldCrystalBirth) {
           const flowWave = Math.sin(pt.theta * 3 - elapsed * 4.5) * 0.5 + 0.5;
           const pulseBoost = 0.55 + heartPulse * 0.45 * flowWave;
           const alpha = Math.min(1, (0.45 + pt.light * 0.55) * pt.fadeIn * pulseBoost);
 
-          // Vermelho rubi profundo antes do aceite; vermelho-carmesim quente com ouro depois
           const vr = Math.round(lerp(220, 245, pt.pointGold));
           const vg = Math.round(lerp(24, 52, pt.pointGold));
           const vb = Math.round(lerp(45, 38, pt.pointGold));
@@ -717,8 +741,8 @@
           const gb = Math.round(lerp(255, 120, pt.pointGold));
           ctx.fillStyle = `rgba(${gr}, ${gg}, ${gb}, ${pt.fadeIn})`;
           ctx.shadowColor = pt.pointGold > 0.2 ? '#ffbe3b' : '#ffffff';
-          ctx.shadowBlur = pt.isGoldWaveFront ? 14 : 10;
-          ctx.fillText('✦', pt.screenX, pt.screenY);
+          ctx.shadowBlur = (pt.isCrystalBirth || pt.isGoldCrystalBirth) ? 14 : 10;
+          ctx.fillText(pt.isCrystalBirth || pt.isGoldCrystalBirth ? '◆' : '✦', pt.screenX, pt.screenY);
           ctx.shadowBlur = 0;
         } else {
           const alpha = Math.min(1, (0.24 + pt.light * 0.76) * pt.fadeIn);
